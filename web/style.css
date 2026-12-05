@@ -134,6 +134,9 @@ main { max-width: 1180px; margin: 0 auto; padding: 0 28px 20px; }
 .cards.six { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .cards.six .card { display: flex; flex-direction: column; }
 .cards.six .card .btn { margin-top: auto; align-self: flex-start; }
+.cards.seven { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.cards.seven .card { display: flex; flex-direction: column; }
+.cards.seven .card .btn { margin-top: auto; align-self: flex-start; }
 .card {
   border: 1px solid var(--line);
   border-radius: 12px;
@@ -198,10 +201,10 @@ footer a { color: #9fcbe0; }
   .cards, .cards.two, .details { grid-template-columns: 1fr; }
 }
 @media (max-width: 1020px) {
-  .cards.six { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cards.six, .cards.seven { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 700px) {
-  .cards.six { grid-template-columns: 1fr; }
+  .cards.six, .cards.seven { grid-template-columns: 1fr; }
 }
 @media (max-width: 560px) {
   .hero, main, footer { padding-left: 16px; padding-right: 16px; }
