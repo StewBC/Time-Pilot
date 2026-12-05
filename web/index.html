@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Time Pilot — play the 1982 arcade classic in your browser</title>
-<meta name="description" content="Time Pilot, the 1982 Konami arcade game, ported to the Commander X16 and Apple II, and playable in a browser through a native WebAssembly build and the official X16 emulator.">
+<meta name="description" content="Time Pilot, the 1982 Konami arcade game, ported to the Commander X16, Apple II, Macintosh, Archimedes and BeOS, and playable in a browser through a native WebAssembly build and emulated machines.">
 <link rel="icon" type="image/png" href="assets/favicon.png">
 <link rel="apple-touch-icon" href="assets/favicon-180.png">
 <link rel="alternate icon" href="favicon.ico">
@@ -19,9 +19,9 @@
     <h1>
       <img src="assets/timepilot-logo.png" alt="Time Pilot" width="544" height="76">
     </h1>
-    <p class="lede">The arcade classic about a lone fighter lost in time, rebuilt for the
-      Commander X16, Apple II, Apple IIgs, Macintosh and Archimedes — and running here,
-      in your browser, from real source code rather than a video stream.</p>
+    <p class="lede">The arcade classic about a lone fighter lost in time, rebuilt for
+      the Commander X16, Apple II, Apple IIgs, Macintosh, Archimedes and BeOS — and
+      running here, in your browser, from real source code rather than a video stream.</p>
     <div class="actions">
       <a class="btn primary" href="wasm/">▶ Play the native WebAssembly port</a>
     </div>
@@ -36,14 +36,15 @@
   <section class="section" id="ports">
     <div class="section-head">
       <p class="eyebrow">Play now</p>
-      <h2>Six ports, one game</h2>
+      <h2>Seven ports, one game</h2>
       <p class="section-note">Every machine gets the same card. The native
         WebAssembly build and the X16 player run on this page; the Apple II
-        machines open in their own emulators in a new tab; the Macintosh and
-        Archimedes cards open embedded machines that boot the game for you.</p>
+        machines open in their own emulators in a new tab; the Macintosh,
+        Archimedes and BeOS cards open embedded machines with the game disc
+        already mounted.</p>
     </div>
 
-    <div class="cards six">
+    <div class="cards seven">
       <article class="card">
         <span class="badge">Native · WebAssembly</span>
         <h3>TimePilot-16bit-C</h3>
@@ -103,6 +104,16 @@
         <p class="meta">RISC OS 3.11 &middot; A3020 &middot; 4 MB RAM &middot; Archimedes Live</p>
         <a class="btn primary" href="archie/">Open the Archimedes</a>
       </article>
+
+      <article class="card">
+        <span class="badge">BeOS</span>
+        <h3>TimePilot-BeOS</h3>
+        <p>TimePilot-BeOS under BeOS&nbsp;5 on an emulated Power Macintosh 7300.
+          Infinite Mac mounts the TimePilot CD, so no local setup is needed.
+          Best on Apple Silicon Macs; x86 browsers may stutter.</p>
+        <p class="meta">BeOS 5 Pro &middot; 640&times;480 &middot; 64 MB RAM &middot; Infinite Mac</p>
+        <a class="btn primary" href="beos/">Open BeOS</a>
+      </article>
     </div>
   </section>
 
@@ -131,7 +142,7 @@
           checksum-verified at build time; it is not vendored here.</p>
       </div>
       <div>
-        <h3>Apple II, Macintosh and Archimedes links</h3>
+        <h3>Apple II, Macintosh, Archimedes and BeOS links</h3>
         <p>The Apple II + VERA build is hosted as a GitHub release asset and loaded
           straight into a2vera. The IIgs card opens a2gsemu's Apple IIgs core with the
           TimePilot game URL passed to the emulator. Both are external links, not
@@ -144,6 +155,12 @@
           <code>disc</code> URL for <code>archie/TimePilot-RISCOS-HostFS.zip</code>
           and an <code>autoboot</code> command, so the archive is unpacked onto
           HostFS and the game starts without a local file picker.</p>
+        <p>The BeOS card also embeds Infinite Mac. It boots BeOS&nbsp;5 Pro on a
+          Power Macintosh 7300 and passes <code>beos/TimePilot-BeOS.iso</code> as a
+          CD-ROM URL, so the game appears on the BeOS desktop already mounted. The
+          ISO stores the executable with Rock Ridge mode <code>0100755</code>
+          (regular-file type plus permissions) because BeOS will not run a file
+          from a read-only CD otherwise.</p>
       </div>
       <div>
         <h3>Build and deploy</h3>
