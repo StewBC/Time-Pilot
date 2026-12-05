@@ -21,7 +21,7 @@ There are five levels: 1910, 1940, 1970, 1982 and 2001. After the fifth level is
   
 ## Play in a browser
 
-The repository now builds a static GitHub Pages site that runs four of the ports
+The repository now builds a static GitHub Pages site that runs five of the ports
 directly in the browser, with links to the emulated Apple II versions:
 
 **https://stewbc.github.io/Time-Pilot/**
@@ -34,6 +34,7 @@ directly in the browser, with links to the emulated Apple II versions:
 | Apple IIgs (`TimePilot-IIgs`) | [a2gsemu](https://a2gsemu-ia.pages.dev/?lang=en&core=gs2&game=https%3A%2F%2Fgithub.com%2FStewBC%2FTime-Pilot) | External emulator with the supplied TimePilot IIgs game URL |
 | Macintosh 68k (`TimePilot-Mac68k`) | [Play](https://stewbc.github.io/Time-Pilot/mac/) | Infinite Mac boots System 7.5 at 640×480 with 8 MB RAM and mounts the hosted `Time.Pilot-m68k.dsk` as a second disk |
 | Acorn Archimedes (`TimePilot-Archie`) | [Play](https://stewbc.github.io/Time-Pilot/archie/) | Archimedes Live boots an A3020 (ARM250 @ 12 MHz, 4 MB RAM) with RISC OS 3.11, unpacks the hosted `TimePilot-RISCOS-HostFS.zip` onto HostFS, and autoboots `!TimePilot` |
+| BeOS (`TimePilot-BeOS`) | [Play](https://stewbc.github.io/Time-Pilot/beos/) | Infinite Mac boots BeOS 5 Pro (PowerPC) at 640×480 with 64 MB RAM and mounts the hosted `TimePilot-BeOS.iso` as a second CD-ROM |
 
 The a2vera link uses the `TimePilot-IIvera.hdv` release from `anomixer/Time-Pilot`
 releases.  Anomixer made the Vera version.
@@ -52,6 +53,15 @@ The Archimedes player the `web/archie/` page around Archimedes Live. Its
 passes the zip through the `disc` hash parameter and an `autoboot` command for
 `HostFS:$.!TimePilot`. Archimedes Live fetches the zip over CORS, unpacks it, and
 starts the app.
+
+The BeOS player is the `web/beos/` page around Infinite Mac. Its
+`TimePilot-BeOS.iso` is built from the TimePilot-BeOS V1.9 release binary and
+contains `TimePilot` with Rock Ridge mode 0755, because BeOS will not execute a
+file from a read-only ISO otherwise. The page passes the ISO through
+`cdrom_url`, so the CD appears on the BeOS desktop already mounted; the game is
+then started from the disc. `web/beos/make-iso.py` rebuilds the image (it needs
+`pip install pycdlib`). The emulator's CD-ROM proxy fetches the ISO, so unlike
+the Macintosh floppy it does not need cross-origin byte-range headers.
 
 The Commander X16 player uses the official X16Community wasm build; that build
 does not currently enable VERA PCM audio, so it is silent. The native
@@ -75,6 +85,10 @@ bash TimePilot-CX16/web/build.sh
 # Assemble the static site -> web/_site
 node web/build-site.mjs
 ```
+
+The two committed binary assets are the Macintosh floppy and the BeOS CD
+image. Both are produced from their ports' V1.9 releases; the BeOS image can be
+regenerated with `python web/beos/make-iso.py` after installing `pycdlib`.
 
 To preview the result locally, serve the assembled directory over HTTP (the
 WebAssembly and emulator players need HTTP, not `file://`):

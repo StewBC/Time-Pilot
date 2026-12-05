@@ -31,6 +31,8 @@ const macDir = join(here, "mac");
 const macOut = join(outDir, "mac");
 const archieDir = join(here, "archie");
 const archieOut = join(outDir, "archie");
+const beosDir = join(here, "beos");
+const beosOut = join(outDir, "beos");
 
 // GitHub Actions sets GITHUB_REPOSITORY for the repository that owns the
 // workflow.  Using it here means the same source deploys correctly from a
@@ -86,6 +88,13 @@ const archieZipVersion = createHash("sha256")
   .digest("hex")
   .slice(0, 8);
 
+// The BeOS player points at the CD image as a static asset.  Version the
+// landing-page link so a rebuilt disc gets a fresh page URL.
+const beosIsoVersion = createHash("sha256")
+  .update(readFileSync(join(beosDir, "TimePilot-BeOS.iso")))
+  .digest("hex")
+  .slice(0, 8);
+
 // Commander X16 player.  assembleX16 copies the emulator, game files, shell
 // and title art into the destination directory.
 const x16Files = await assembleX16(x16Out, {
@@ -116,6 +125,18 @@ requireFile(join(archieDir, "index.html"), "the Archimedes player page is missin
 requireFile(join(archieDir, "TimePilot-RISCOS-HostFS.zip"), "the TimePilot RISC OS archive is missing");
 copy(archieDir, archieOut);
 
+// BeOS player: a static page around Infinite Mac plus the game CD image.  The
+// ISO carries Rock Ridge permissions so BeOS can execute TimePilot directly
+// from the read-only disc.
+requireFile(join(beosDir, "index.html"), "the BeOS player page is missing");
+requireFile(join(beosDir, "TimePilot-BeOS.iso"), "the TimePilot BeOS CD image is missing");
+copy(join(beosDir, "index.html"), join(beosOut, "index.html"));
+copy(join(beosDir, "TimePilot-BeOS.iso"), join(beosOut, "TimePilot-BeOS.iso"));
+const beosPage = readFileSync(join(beosOut, "index.html"), "utf8")
+  .replaceAll('data-timepilot-repo="anomixer/Time-Pilot"', `data-timepilot-repo="${repoSlug}"`)
+  .replaceAll('data-timepilot-ref="master"', `data-timepilot-ref="${refName}"`);
+writeFileSync(join(beosOut, "index.html"), beosPage);
+
 // Landing page and its title art.
 copy(join(here, "index.html"), join(outDir, "index.html"));
 copy(join(here, "style.css"), join(outDir, "style.css"));
@@ -131,7 +152,8 @@ const landing = readFileSync(join(outDir, "index.html"), "utf8")
   .replaceAll("__IIVERA_HDV__", iiveraUrl)
   .replace(/href="wasm\/"/g, `href="wasm/?v=${wasmVersion}"`)
   .replace(/href="mac\/"/g, `href="mac/?v=${macDiskVersion}"`)
-  .replace(/href="archie\/"/g, `href="archie/?v=${archieZipVersion}"`);
+  .replace(/href="archie\/"/g, `href="archie/?v=${archieZipVersion}"`)
+  .replace(/href="beos\/"/g, `href="beos/?v=${beosIsoVersion}"`);
 writeFileSync(join(outDir, "index.html"), landing);
 for (const [source, name] of [
   [join(repo, "TimePilot-16bit-C", "sprites", "logo.png"), "timepilot-logo.png"],
@@ -201,6 +223,15 @@ const players = {
       runtime: "Archimedes Live / Arculator, Acorn A3020, ARM250 @ 12 MHz, 4 MB RAM",
       note: "Hosts TimePilot-RISCOS-HostFS.zip; Archimedes Live unpacks it onto HostFS and autoboots !TimePilot",
     },
+    {
+      id: "beos",
+      title: "TimePilot-BeOS",
+      path: "beos/",
+      kind: "emulated",
+      source: "TimePilot-BeOS",
+      runtime: "Infinite Mac / DingusPPC, Power Macintosh 7300, BeOS 5 Pro PowerPC, 64 MB RAM, 640x480",
+      note: "Hosts TimePilot-BeOS.iso as a CD-ROM; the game runs from the TimePilot disc on the BeOS desktop",
+    },
   ],
 };
 writeFileSync(join(outDir, "players.json"), JSON.stringify(players, null, 2) + "\n");
@@ -224,4 +255,5 @@ console.log(`  wasm/  ${(total(wasmOut) / 1048576).toFixed(1)} MiB`);
 console.log(`  x16/   ${(total(x16Out) / 1048576).toFixed(1)} MiB  (${x16Files.length} files)`);
 console.log(`  mac/   ${(total(macOut) / 1048576).toFixed(1)} MiB  (Infinite Mac player + disk)`);
 console.log(`  archie/${(total(archieOut) / 1048576).toFixed(1)} MiB  (Archimedes Live player + archive)`);
+console.log(`  beos/  ${(total(beosOut) / 1048576).toFixed(1)} MiB  (Infinite Mac player + CD image)`);
 console.log(`  index.html + assets + players.json`);

@@ -2,8 +2,9 @@ name: Deploy browser players
 
 # Rebuilds both in-browser ports from source, assembles the static site and
 # publishes web/_site to GitHub Pages. The toolchains and emulator archive are
-# fetched by the build scripts themselves. The one committed binary is the
-# Macintosh game floppy, which Infinite Mac fetches from the deployed site.
+# fetched by the build scripts themselves. The committed binaries are the
+# Macintosh game floppy and the BeOS game CD image, which Infinite Mac fetches
+# from the deployed site.
 #
 # The repository must have Pages enabled with "GitHub Actions" as the source
 # (Settings -> Pages). A fork needs this one-time setting; GITHUB_TOKEN cannot
