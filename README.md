@@ -10,6 +10,7 @@ Video of Windows/Linux/macOS and Commander X16 versions on YouTube: https://yout
 [BeOS Readme](TimePilot-BeOS/README.md)  
 [Commander X16 Readme](TimePilot-CX16/README.md)  
 [Mac 68K Readme](TimePilot-Mac68k/README.md)  
+[NeXTSTEP 3.3 (68K) Readme](TimePilot-NeXT/README.md)  
 [Windows/Linux/macOS Readme](TimePilot-16bit-C/README.md)  
   
 ## About Time Pilot from Wikipedia:  
