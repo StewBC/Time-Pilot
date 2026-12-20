@@ -1,0 +1,29 @@
+Time Pilot for NeXTSTEP 3.3
+
+If transferring by floppy, copy tpsrc.tgz to a writable directory on
+the NeXT hard disk. Unpack it there to preserve the full filenames.
+
+    gzip -dc tpsrc.tgz | tar xf -
+    cd src
+
+Build in this directory on a Motorola 68k NeXT with the NeXTSTEP 3.3
+developer tools, Application Kit and Sound Kit headers installed.
+
+    make               640 x 480, cached sprites    TimePilot.app
+    make timepilot1x   320 x 240                    1x/TimePilot.app
+
+Double-click the TimePilot.app jet icon in File Viewer. Move or copy
+the whole app to keep its 20 sounds with the game.
+
+    1 or Space       Start a one-player game
+    2                Start a two-player game (take turns)
+    Arrows or WASD   Steer
+    [ and ]          Turn left and right
+    Space            Hold to fire
+    P                Pause or resume
+    Escape           Return to the title, then press again to quit
+
+Type your initials or choose letters with Left and Right and confirm
+each with Space. High scores last until you quit.
+
+Run make clean to remove both builds and the object files.

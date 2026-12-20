@@ -1,0 +1,21 @@
+# WAV filename, loop (0 or 1), gain in percent. Keep the order in src/resids.h.
+big_explosion.wav      0 160
+bomb.wav               0 180
+bossl0.wav             1 230
+bossl1.wav             1 190
+bossl2.wav             1  50
+bossl3.wav             1  35
+coindrop.wav           0 100
+enemy_explode.wav      0 170
+enemy_shoot.wav        0  15
+extra_life.wav         0 250
+game_start.wav         0 250
+highscore.wav          1 100
+next_level.wav         0 170
+pickup.wav             0 240
+player_shoot.wav       0  12
+rocket_fly.wav         1  20
+rocket_launch.wav      0  50
+timewarp.wav           0 200
+wapon_explode.wav      0 180
+wave_start.wav         0 240

@@ -1,0 +1,31 @@
+# Local proof builds and intermediate asset copies
+/audio/
+/gray/
+/proof/
+__pycache__/
+
+# Publish only the standalone build guide
+/docs/*
+!/docs/compiling.md
+
+# Release archives and the unpacked game
+/*.tgz
+/TimePilot.app/
+
+# Local editor settings and filesystem metadata
+/.vscode/
+.DS_Store
+._*
+.places
+.places.*
+
+# Compiler and debugger output
+*.o
+*.dSYM/
+build/
+/src/TimePilot.app/
+/src/1x/
+
+# Benchmark output
+/phase*.log
+/phase*.raw
