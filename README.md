@@ -50,12 +50,15 @@ GitHub Pages responses do not expose, so the player reads the disk from
 `GITHUB_REPOSITORY` and `GITHUB_REF_NAME` are stamped into the deployed page,
 so a fork fetches its own copy.
 
-The Archimedes player the `web/archie/` page around Archimedes Live. Its
-`TimePilot-RISCOS-HostFS.zip` is the emulator-friendly release archive (the plain
-`TimePilot-RISCOS.zip` lacks the comma file-type metadata HostFS needs). The page
-passes the zip through the `disc` hash parameter and an `autoboot` command for
-`HostFS:$.!TimePilot`. Archimedes Live fetches the zip over CORS, unpacks it, and
-starts the app.
+The Archimedes player page (`web/archie/`) opens Archimedes Live in its own
+top-level tab. Its `TimePilot-RISCOS-HostFS.zip` is the emulator-friendly release
+archive (the plain `TimePilot-RISCOS.zip` lacks the comma file-type metadata
+HostFS needs). The page passes the zip through the `disc` hash parameter and an
+`autoboot` command for `HostFS:$.!TimePilot`. Archimedes Live fetches the zip
+over CORS, unpacks it, and starts the app. Archimedes Live requires cross-origin
+isolation, so it cannot run embedded in an iframe on GitHub Pages; the page's
+button and top-bar link open the share URL top-level, where Archimedes Live
+provides its own COOP/COEP headers.
 
 The BeOS player is the `web/beos/` page around Infinite Mac. Its
 `TimePilot-BeOS.iso` is built from the TimePilot-BeOS V1.9 release binary and
