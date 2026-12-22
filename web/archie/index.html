@@ -59,31 +59,33 @@
     padding: 0;
   }
   .arc-screen {
+    display: flex;
+    align-items: center;
+    justify-content: center;
     width: 100%;
-    height: calc(100vh - 64px);
-    min-height: 0;
-    background: #000;
-    overflow: hidden;
+    min-height: 360px;
+    padding: 44px 20px;
+    background: #0b0c11;
+    border-bottom: 1px solid var(--line);
   }
-  @supports (height: 100dvh) {
-    .arc-screen { height: calc(100dvh - 64px); }
+  .arc-launch {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    max-width: 680px;
+    text-align: center;
   }
-  .arc-screen {
-    position: relative;
+  .arc-launch-title {
+    margin: 0 0 10px;
+    color: var(--ink);
+    font-size: 18px;
+    font-weight: 700;
   }
-  .arc-zoom {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 860px;
-    height: 700px;
-    transform-origin: top left;
-  }
-  .arc-zoom iframe {
-    display: block;
-    width: 100%;
-    height: 100%;
-    border: 0;
+  .arc-launch-copy {
+    margin: 0 0 20px;
+    color: var(--dim);
+    font-size: 13px;
+    line-height: 1.7;
   }
   .arc-hint {
     max-width: 1180px;
@@ -112,10 +114,6 @@
   }
   @media (max-width: 650px) {
     .arc-top { height: 56px; }
-    .arc-screen { height: calc(100vh - 56px); }
-    @supports (height: 100dvh) {
-      .arc-screen { height: calc(100dvh - 56px); }
-    }
     .arc-machine { display: none; }
     .arc-hint, .arc-about { padding-left: 16px; padding-right: 16px; }
     .arc-top-inner { padding: 0 16px; gap: 10px; }
@@ -139,27 +137,55 @@
 
 <main class="arc-play">
   <div class="arc-screen">
-    <div class="arc-zoom">
-      <iframe
-        id="arc-frame"
-        title="Time Pilot running on an emulated Acorn A3020 under RISC OS 3.11"
-        allow="cross-origin-isolated"
-        allowfullscreen></iframe>
+    <div class="arc-launch">
+      <p class="arc-launch-title">Open Archimedes Live in its own tab.</p>
+      <p class="arc-launch-copy">The current Archimedes Live build requires
+        cross-origin isolation (SharedArrayBuffer), which a static GitHub Pages
+        site cannot provide to an embedded iframe. Open it top-level with the
+        Time Pilot HostFS archive and autoboot URL already configured.</p>
+      <a class="btn primary" id="arc-launch" href="https://archi.medes.live/" target="_blank" rel="noopener">&#9654; Open Archimedes Live &nearr;</a>
     </div>
   </div>
-  <p class="arc-hint"><strong>It starts itself.</strong> Archimedes Live unpacks
-    the HostFS archive and boots <code>!TimePilot</code>. Click the emulator
-    once to give it focus, then press <strong>1</strong> or
-    <strong>2</strong> on the title screen to start. If the toolbar is cut off
-    in a narrow window, use <strong>Open full tab</strong>.</p>
+  <p class="arc-hint"><strong>Open the emulator, then click it once</strong> to
+    give it focus and allow audio. Archimedes Live loads
+    <code>TimePilot-RISCOS-HostFS.zip</code> over CORS, unpacks it to HostFS and
+    boots <code>!TimePilot</code> itself; press <strong>1</strong> or
+    <strong>2</strong> on the title screen to start. Keep the emulator tab
+    open while playing.</p>
 </main>
 
 <section class="arc-about">
+  <h2>Game profile</h2>
+  <p class="arc-lead"><em>Time Pilot</em> is Stefan Wessels&rsquo;s fan remake of
+    Konami&rsquo;s 1982 multidirectional arcade shooter. This native Archimedes
+    port targets an A3010 with 2&nbsp;MB of RAM and RISC&nbsp;OS 3.11, and was
+    tested on real hardware and in Arculator.</p>
+  <dl class="arc-facts">
+    <dt>Version</dt><dd>TimePilot-Archie V1.9 release (native ARMv2/ARM2 build)</dd>
+    <dt>Display</dt><dd>Full-screen RISC OS Mode&nbsp;13 at 50&nbsp;Hz, 20-color palette approximating the arcade skies</dd>
+    <dt>Sound</dt><dd>Tony Houghton&rsquo;s bundled THSound module with four native channels; 8-bit mono PCM clips with looping boss/rocket cues</dd>
+    <dt>Game modes</dt><dd>One-player or two-player taking turns across five eras (1910, 1940, 1970, 1982, 2001), each ending with a boss</dd>
+  </dl>
+  <p class="arc-lead"><strong>Controls:</strong> <strong>Space</strong> or
+    <strong>1</strong> starts one-player play, <strong>2</strong> starts
+    alternating two-player play. Cursor keys or <strong>W&nbsp;A&nbsp;S&nbsp;D</strong>
+    steer, <strong>[</strong> / <strong>]</strong> rotate and
+    <strong>Space</strong> fires. <strong>P</strong> pauses/resumes;
+    <strong>Escape</strong> returns from play to the menu, then exits from the
+    menu. Type letters or a period for initials, or choose them with the
+    direction/rotation keys and fire. <strong>J</strong> scans for a joystick in
+    the menu; keyboard play needs no joystick.</p>
+</section>
+
+<section class="arc-about">
   <h2>Machine profile</h2>
-  <p class="arc-lead">This page embeds Archimedes Live with a share URL that
-    loads the emulator-ready HostFS archive over CORS, unpacks it into HostFS,
-    and runs <code>filer_run HostFS:$.!TimePilot</code> from the autoboot
-    <code>!Boot</code> file. No local emulator or manual file drop is needed.</p>
+  <p class="arc-lead">This page opens Archimedes Live in a top-level tab with
+    a share URL that loads the emulator-ready HostFS archive over CORS, unpacks
+    it into HostFS, and runs <code>filer_run HostFS:$.!TimePilot</code> from
+    the autoboot <code>!Boot</code> file. No local emulator or manual file drop
+    is needed. The emulator is not embedded because Archimedes Live requires
+    cross-origin isolation and does not send the CORP header needed to load in
+    a COEP iframe.</p>
   <dl class="arc-facts">
     <dt>Machine</dt><dd>Acorn A3020, ARM250 @ 12&nbsp;MHz, 4&nbsp;MB RAM</dd>
     <dt>System</dt><dd>RISC OS 3.11</dd>
@@ -175,34 +201,16 @@
 
 <script>
   (() => {
-    const frame = document.getElementById('arc-frame');
+    const launch = document.getElementById('arc-launch');
     const fullTab = document.getElementById('arc-full-tab');
-    if (frame) {
-      const zipUrl = new URL('TimePilot-RISCOS-HostFS.zip', document.baseURI).href;
-      const embedUrl = 'https://archi.medes.live/#disc='
-        + encodeURIComponent(zipUrl)
-        + '&autoboot=' + encodeURIComponent('filer_run HostFS:$.!TimePilot')
-        + '&preset=a3020';
-      frame.src = embedUrl;
-      if (fullTab) fullTab.href = embedUrl;
-    }
-
-    const stage = document.querySelector('.arc-screen');
-    const zoom = document.querySelector('.arc-zoom');
-    if (!stage || !zoom) return;
-    const BASE_W = 860;
-    const BASE_H = 700;
-    const fit = () => {
-      const rect = stage.getBoundingClientRect();
-      const scale = Math.min(rect.width / BASE_W, rect.height / BASE_H);
-      const x = (rect.width - BASE_W * scale) / 2;
-      const y = (rect.height - BASE_H * scale) / 2;
-      zoom.style.transform = `translate(${x}px, ${y}px) scale(${scale})`;
-    };
-    fit();
-    addEventListener('resize', fit, { passive: true });
-    addEventListener('orientationchange', fit, { passive: true });
-    if ('ResizeObserver' in window) new ResizeObserver(fit).observe(stage);
+    if (!launch && !fullTab) return;
+    const zipUrl = new URL('TimePilot-RISCOS-HostFS.zip', document.baseURI).href;
+    const embedUrl = 'https://archi.medes.live/#disc='
+      + encodeURIComponent(zipUrl)
+      + '&autoboot=' + encodeURIComponent('filer_run HostFS:$.!TimePilot')
+      + '&preset=a3020';
+    if (launch) launch.href = embedUrl;
+    if (fullTab) fullTab.href = embedUrl;
   })();
 </script>
 

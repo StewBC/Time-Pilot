@@ -183,6 +183,29 @@
 </main>
 
 <section class="beos-about">
+  <h2>Game profile</h2>
+  <p class="beos-lead"><em>Time Pilot</em> is Stefan Wessels&rsquo;s fan remake
+    of Konami&rsquo;s 1982 multidirectional arcade shooter. The BeOS port runs on
+    BeOS&nbsp;5 (PowerPC) in a window or full screen and keeps the five eras and
+    one- or two-player play.</p>
+  <dl class="beos-facts">
+    <dt>Version</dt><dd>TimePilot-BeOS V1.9 release (PowerPC PEF, 359,600-byte executable)</dd>
+    <dt>Display</dt><dd>320&times;240 playfield drawn at 2&times; (640&times;480) at 60&nbsp;Hz; full screen uses a 640&times;480 mode with 2&times;2 blocks and a 20-color palette</dd>
+    <dt>Sound</dt><dd>BeOS BSoundPlayer audio; the title screen is silent and game effects start when play begins</dd>
+    <dt>Game modes</dt><dd>One-player or two-player taking turns across five eras (1910, 1940, 1970, 1982, 2001), each ending with a boss</dd>
+  </dl>
+  <p class="beos-lead"><strong>Controls:</strong> <strong>Space</strong> or
+    <strong>1</strong> starts a one-player game, <strong>2</strong> starts a
+    two-player game. <strong>F11</strong> toggles between windowed and full
+    screen. Arrow keys or <strong>W&nbsp;A&nbsp;S&nbsp;D</strong> steer,
+    <strong>[</strong> / <strong>]</strong> rotate and <strong>Space</strong>
+    fires (hold it to keep firing). <strong>P</strong> pauses;
+    <strong>Escape</strong> leaves a game for the menu, and quits from the menu.
+    Type letters or a period for initials, or use the direction keys and
+    fire.</p>
+</section>
+
+<section class="beos-about">
   <h2>Machine profile</h2>
   <p class="beos-lead">Infinite Mac boots a real BeOS&nbsp;5 Pro PowerPC system
     and mounts the hosted <code>TimePilot-BeOS.iso</code> as a second CD-ROM.
@@ -201,11 +224,6 @@
     Infinite Mac's CD-ROM proxy, which is why it does not need the byte-range
     headers that the Macintosh floppy requires. The build stamps the repository
     slug, so a fork fetches its own copy.</p>
-  <p class="beos-lead"><strong>Controls:</strong> Space or 1 starts a one player
-    game, 2 starts a two player game. Arrow keys or WASD steer, square brackets
-    rotate, Space fires (hold it to keep firing), P pauses, and Escape returns
-    to the menu. Type letters or a period for initials, or use the direction
-    keys and fire. F11 toggles between the window and full screen.</p>
   <p class="beos-lead"><strong>Speed:</strong> this is a complete BeOS system
     running on an emulated PowerPC 604, not a native port, so the host CPU does
     most of the work. An Apple Silicon Mac running Safari or Chrome generally

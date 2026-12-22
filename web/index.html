@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Time Pilot — play the 1982 arcade classic in your browser</title>
-<meta name="description" content="Time Pilot, the 1982 Konami arcade game, ported to the Commander X16, Apple II, Macintosh, Archimedes and BeOS, and playable in a browser through a native WebAssembly build and emulated machines.">
+<meta name="description" content="Time Pilot, the 1982 Konami arcade game, ported to the Commander X16, Apple II, Macintosh, Archimedes, BeOS and NeXTSTEP, and playable in a browser through a native WebAssembly build and emulated machines.">
 <link rel="icon" type="image/png" href="assets/favicon.png">
 <link rel="apple-touch-icon" href="assets/favicon-180.png">
 <link rel="alternate icon" href="favicon.ico">
@@ -20,8 +20,9 @@
       <img src="assets/timepilot-logo.png" alt="Time Pilot" width="544" height="76">
     </h1>
     <p class="lede">The arcade classic about a lone fighter lost in time, rebuilt for
-      the Commander X16, Apple II, Apple IIgs, Macintosh, Archimedes and BeOS — and
-      running here, in your browser, from real source code rather than a video stream.</p>
+      the Commander X16, Apple II, Apple IIgs, Macintosh, Archimedes, BeOS and
+      NeXTSTEP — and running here, in your browser, from real source code rather
+      than a video stream.</p>
     <div class="actions">
       <a class="btn primary" href="wasm/">▶ Play the native WebAssembly port</a>
     </div>
@@ -36,15 +37,16 @@
   <section class="section" id="ports">
     <div class="section-head">
       <p class="eyebrow">Play now</p>
-      <h2>Seven ports, one game</h2>
+      <h2>Eight ports, one game</h2>
       <p class="section-note">Every machine gets the same card. The native
         WebAssembly build and the X16 player run on this page; the Apple II
-        machines open in their own emulators in a new tab; the Macintosh,
-        Archimedes and BeOS cards open embedded machines with the game disc
-        already mounted.</p>
+        machines open in their own emulators in a new tab; the Macintosh, BeOS
+        and NeXTSTEP cards open embedded machines with the game media already
+        mounted; the Archimedes card opens Archimedes Live in its own top-level
+        tab.</p>
     </div>
 
-    <div class="cards seven">
+    <div class="cards eight">
       <article class="card">
         <span class="badge">Native · WebAssembly</span>
         <h3>TimePilot-16bit-C</h3>
@@ -98,11 +100,12 @@
         <span class="badge">Acorn Archimedes</span>
         <h3>TimePilot-Archie</h3>
         <p>The native Archimedes build, running on an emulated A3020 under
-          RISC&nbsp;OS 3.11. Archimedes Live unpacks the HostFS archive and
-          autoboots <strong>!TimePilot</strong> from the URL &mdash; no local
-          emulator and no manual file drop.</p>
+          RISC&nbsp;OS 3.11. The page opens Archimedes Live in its own top-level
+          tab; Archimedes Live unpacks the HostFS archive and autoboots
+          <strong>!TimePilot</strong> from the URL &mdash; no local emulator and
+          no manual file drop.</p>
         <p class="meta">RISC OS 3.11 &middot; A3020 &middot; 4 MB RAM &middot; Archimedes Live</p>
-        <a class="btn primary" href="archie/">Open the Archimedes</a>
+        <a class="btn primary" href="__ARCHIE_LAUNCH_HREF__" target="_blank" rel="noopener">Open the Archimedes &nearr;</a>
       </article>
 
       <article class="card">
@@ -113,6 +116,17 @@
           Best on Apple Silicon Macs; x86 browsers may stutter.</p>
         <p class="meta">BeOS 5 Pro &middot; 640&times;480 &middot; 64 MB RAM &middot; Infinite Mac</p>
         <a class="btn primary" href="beos/">Open BeOS</a>
+      </article>
+
+      <article class="card">
+        <span class="badge">NeXTSTEP 3.3</span>
+        <h3>TimePilot-NeXT</h3>
+        <p>TimePilot-NeXT under NeXTSTEP&nbsp;3.3 on an emulated NeXTstation Turbo
+          Color. Infinite Mac mounts the TimePilot disk at <code>/timepilot</code>;
+          the page's <strong>Launch TimePilot</strong> button drives Terminal and starts the game
+          for you. It is a full 68k system, so boot and play speed depend on your CPU.</p>
+        <p class="meta">NeXTSTEP 3.3 &middot; 1120&times;832 &middot; 64 MB RAM &middot; Infinite Mac</p>
+        <a class="btn primary" href="next/">Open NeXTSTEP</a>
       </article>
     </div>
   </section>
@@ -142,7 +156,7 @@
           checksum-verified at build time; it is not vendored here.</p>
       </div>
       <div>
-        <h3>Apple II, Macintosh, Archimedes and BeOS links</h3>
+        <h3>Apple II, Macintosh, Archimedes, BeOS and NeXTSTEP links</h3>
         <p>The Apple II + VERA build is hosted as a GitHub release asset and loaded
           straight into a2vera. The IIgs card opens a2gsemu's Apple IIgs core with the
           TimePilot game URL passed to the emulator. Both are external links, not
@@ -151,16 +165,29 @@
           boots System&nbsp;7.5 and fetches <code>mac/Time.Pilot-m68k.dsk</code> as a
           second disk; the disk and the emulator are both external to the WASM/X16
           players.</p>
-        <p>The Archimedes card embeds Archimedes Live. Its hash carries the
-          <code>disc</code> URL for <code>archie/TimePilot-RISCOS-HostFS.zip</code>
-          and an <code>autoboot</code> command, so the archive is unpacked onto
-          HostFS and the game starts without a local file picker.</p>
+        <p>The Archimedes card opens Archimedes Live directly in its own
+          top-level tab because the current Archimedes Live build requires
+          cross-origin isolation and cannot run in an iframe on static GitHub
+          Pages. Its share URL carries the <code>disc</code> URL for
+          <code>archie/TimePilot-RISCOS-HostFS.zip</code> and an
+          <code>autoboot</code> command, so the archive is unpacked onto HostFS
+          and the game starts without a local file picker. The <code>archie/</code>
+          page keeps the Game and Machine profiles and the same top-level launch
+          button.</p>
         <p>The BeOS card also embeds Infinite Mac. It boots BeOS&nbsp;5 Pro on a
           Power Macintosh 7300 and passes <code>beos/TimePilot-BeOS.iso</code> as a
           CD-ROM URL, so the game appears on the BeOS desktop already mounted. The
           ISO stores the executable with Rock Ridge mode <code>0100755</code>
           (regular-file type plus permissions) because BeOS will not run a file
           from a read-only CD otherwise.</p>
+        <p>The NeXTSTEP card also embeds Infinite Mac. It boots NeXTSTEP&nbsp;3.3 on
+          a NeXTstation Turbo Color and passes <code>next/TimePilot-NeXT.dsk</code>
+          as a <code>disk_url</code>. The image carries a NeXT <code>dlV3</code> disk
+          label with the required one&rsquo;s-complement checksum and an auto-mounted
+          4.3BSD UFS partition, so the disk is available at <code>/timepilot</code>
+          once the desktop is up. The page watches the screen for the desktop and
+          its <strong>Launch TimePilot</strong> button opens NextApps and Terminal, then runs
+          <code>/timepilot/timepilot.app/timepilot</code>.</p>
       </div>
       <div>
         <h3>Build and deploy</h3>

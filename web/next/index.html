@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="en" data-timepilot-repo="anomixer/Time-Pilot" data-timepilot-ref="master" data-timepilot-disk-version="__NEXT_DISK_VERSION__">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Time Pilot on NeXTSTEP 3.3 &mdash; a NeXTstation in the browser</title>
+<meta name="description" content="TimePilot-NeXT running on NeXTSTEP 3.3 in Infinite Mac, with the Time Pilot disk image mounted on an emulated NeXTstation Turbo Color.">
+<link rel="icon" type="image/png" href="../assets/favicon.png">
+<link rel="apple-touch-icon" href="../assets/favicon-180.png">
+<link rel="alternate icon" href="../favicon.ico">
+<link rel="stylesheet" href="../style.css">
+<style>
+  html, body { min-height: 100%; }
+  body { margin: 0; }
+
+  .next-top {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    height: 64px;
+    background: rgba(7, 8, 13, .96);
+    border-bottom: 1px solid var(--line);
+    backdrop-filter: blur(10px);
+  }
+  .next-top-inner {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    max-width: 1180px;
+    height: 100%;
+    margin: 0 auto;
+    padding: 0 20px;
+  }
+  .next-id { min-width: 0; }
+  .next-id .eyebrow { margin: 0 0 3px; font-size: 10px; }
+  .next-id strong {
+    display: block;
+    color: var(--ink);
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: -.01em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .next-machine {
+    margin-left: auto;
+    color: var(--dim);
+    font-size: 12px;
+    white-space: nowrap;
+  }
+  .next-top .btn { flex: none; }
+  .next-top .next-back { flex: none; }
+
+  .next-play {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    padding: 0;
+  }
+  /* The emulator occupies the rest of the first viewport below the top bar.
+     Everything else on the page flows below it and is reached by scrolling.
+     --next-stage-offset is measured from the header and tip bar at runtime. */
+  .next-screen {
+    position: relative;
+    flex: none;
+    width: 100%;
+    height: calc(100vh - var(--next-stage-offset, 112px));
+    min-height: 320px;
+    background: #000;
+    overflow: hidden;
+  }
+  @supports (height: 100dvh) {
+    .next-screen { height: calc(100dvh - var(--next-stage-offset, 112px)); }
+  }
+  /* NeXTSTEP 3.3 runs at 1120x832 on the emulated NeXTstation Turbo Color.
+     Keep that as the base size and scale it as one piece so the whole
+     desktop fits. */
+  .next-zoom {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 1120px;
+    height: 832px;
+    transform-origin: top left;
+  }
+  .next-zoom iframe {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border: 0;
+  }
+  .next-busy {
+    position: absolute;
+    inset: 0;
+    z-index: 10;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 6px;
+    padding: 0 16px 22px;
+    background: transparent;
+    color: var(--ink);
+    font-size: 15px;
+    font-weight: 700;
+    text-align: center;
+    pointer-events: auto;
+  }
+  .next-busy.show { display: flex; }
+  .next-busy-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding: 14px 22px;
+    border: 1px solid var(--gold);
+    border-radius: 12px;
+    background: rgba(15, 12, 10, .94);
+    box-shadow: 0 0 30px rgba(255, 202, 87, .35), inset 0 0 18px rgba(255, 93, 58, .2);
+  }
+  .next-busy span {
+    color: #fff8d8;
+    font-size: 18px;
+    font-weight: 800;
+    letter-spacing: .02em;
+    text-shadow: 0 0 8px rgba(255, 202, 87, .95), 0 0 20px rgba(255, 93, 58, .8), 0 2px 0 #000;
+    animation: next-busy-glow 1.2s ease-in-out infinite alternate;
+  }
+  .next-busy small {
+    color: #ffe6c0;
+    font-size: 13px;
+    font-weight: 700;
+    text-shadow: 0 1px 2px #000;
+  }
+  @keyframes next-busy-glow {
+    from {
+      color: #ffe9b8;
+      text-shadow: 0 0 6px rgba(255, 202, 87, .7), 0 0 14px rgba(255, 93, 58, .55), 0 2px 0 #000;
+    }
+    to {
+      color: #fffbe9;
+      text-shadow: 0 0 12px rgba(255, 202, 87, 1), 0 0 28px rgba(255, 93, 58, .95), 0 2px 0 #000;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .next-busy span { animation: none; }
+  }
+
+  .next-tip {
+    flex: none;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 8px 16px;
+    width: 100%;
+    margin: 0;
+    padding: 8px 20px;
+    border-bottom: 1px solid var(--line);
+    background: rgba(255, 202, 87, .08);
+    color: var(--dim);
+    font-size: 12.5px;
+    line-height: 1.5;
+    text-align: center;
+  }
+  .next-tip strong { color: var(--ink); }
+  .next-tip .btn { flex: none; padding: 8px 14px; font-size: 11px; }
+  .next-tip .btn:disabled { opacity: .5; cursor: default; }
+  .next-tip .btn:disabled:hover { border-color: #6a4b26; color: var(--ink); }
+  .next-launch-status { color: var(--ink); font-size: 12px; font-weight: 700; white-space: nowrap; }
+
+  .next-hint {
+    max-width: 1180px;
+    margin: 10px auto 0;
+    padding: 0 20px;
+    color: var(--dim);
+    font-size: 13px;
+    line-height: 1.6;
+  }
+  .next-hint p { margin: 0 0 8px; }
+  .next-hint ol { margin: 4px 0 10px; padding-left: 22px; }
+  .next-hint li { margin: 0 0 7px; }
+  .next-hint strong { color: var(--ink); }
+
+  .next-about {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 30px 20px 46px;
+    border-top: 1px solid var(--line);
+  }
+  .next-about h2 { margin: 0 0 12px; }
+  .next-lead { max-width: 760px; color: var(--dim); line-height: 1.7; }
+  .next-facts { max-width: 760px; margin: 18px 0 0; }
+  .next-facts dt { color: var(--ink); font-weight: 600; }
+  .next-facts dd { margin: 0 0 8px; color: var(--dim); }
+  @media (min-width: 720px) {
+    .next-facts { display: grid; grid-template-columns: 150px 1fr; gap: 8px 18px; }
+    .next-facts dd { margin: 0; }
+  }
+  @media (max-width: 650px) {
+    .next-top { height: 56px; }
+    .next-machine { display: none; }
+    .next-tip, .next-hint, .next-about { padding-left: 16px; padding-right: 16px; }
+    .next-launch-status { white-space: normal; }
+    .next-top-inner { padding: 0 16px; gap: 10px; }
+    .next-id { flex: 1 1 auto; }
+    .next-top .btn { width: auto; font-size: 11px; padding: 8px 10px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="next-top">
+  <div class="next-top-inner">
+    <a class="btn next-back" href="../">&larr; All ports</a>
+    <div class="next-id">
+      <p class="eyebrow">Time Pilot &middot; NeXTSTEP 3.3</p>
+      <strong>NeXTSTEP&nbsp;3.3 on a NeXTstation Turbo Color</strong>
+    </div>
+    <span class="next-machine">68040 &middot; 64&nbsp;MB &middot; TimePilot disk mounted</span>
+    <a class="btn primary" id="next-full-tab" href="https://infinitemac.org/" target="_blank" rel="noopener">Open full tab &nearr;</a>
+  </div>
+</header>
+
+<main class="next-play">
+  <aside class="next-tip">
+    <span id="next-boot-tip"><strong>A full NeXTSTEP system is booting.</strong>
+      The first boot can take a minute or more while the runtime and disk chunks
+      download.</span>
+    <button class="btn primary" id="next-launch" type="button" disabled>Launch TimePilot</button>
+    <span class="next-launch-status" id="next-launch-status">Waiting for the NeXTSTEP desktop&hellip;</span>
+  </aside>
+  <div class="next-screen">
+    <div class="next-zoom">
+      <iframe
+        id="next-frame"
+        title="Time Pilot running on an emulated NeXTstation under NeXTSTEP 3.3"
+        allow="autoplay; cross-origin-isolated; fullscreen"
+        allowfullscreen></iframe>
+    </div>
+    <div class="next-busy" id="next-busy" aria-hidden="true">
+      <div class="next-busy-card">
+        <span>Launching TimePilot&hellip;</span>
+        <small>Please leave the mouse and keyboard alone.</small>
+      </div>
+    </div>
+  </div>
+  <div class="next-hint">
+    <p><strong>Launch Method:</strong></p>
+    <ol>
+      <li><strong>One-click launch:</strong> wait until the status line shows
+        <code>NeXTSTEP desktop ready.</code>, then click
+        <strong>Launch TimePilot</strong> above. The page resets the emulated
+        mouse, opens <strong>NextApps</strong>, launches
+        <strong>Terminal.app</strong> and runs
+        <code>/timepilot/timepilot.app/timepilot</code>; no manual navigation is
+        needed, and the launch can take about a minute after the click.
+        <strong>Do not move the mouse or touch the keyboard while it runs</strong>;
+        manual input can disturb the automated clicks and typing.</li>
+      <li><strong>NextApps &rarr; Terminal.app (manual):</strong> in File Viewer
+        open <strong>NextApps</strong> and double-click
+        <strong>Terminal.app</strong>. At the <code>localhost&gt;</code> prompt
+        type <code>ls /</code> and press <strong>Return</strong> to see
+        <code>timepilot/</code> (the game disk is mounted at
+        <code>/timepilot</code> and does not appear as a desktop volume icon in
+        the default <code>/me</code> view), then type
+        <code>/timepilot/timepilot.app/timepilot</code> and press
+        <strong>Return</strong>.</li>
+      <li><strong>File Viewer volume (manual):</strong> navigate File Viewer to
+        the filesystem root, open the <code>timepilot</code> volume, and
+        double-click the <code>timepilot.app</code> jet icon; it starts the game
+        directly.</li>
+    </ol>
+  </div>
+</main>
+
+<section class="next-about">
+  <h2>Game profile</h2>
+  <p class="next-lead"><em>Time Pilot</em> is Stefan Wessels&rsquo;s fan remake
+    of Konami&rsquo;s 1982 multidirectional arcade shooter. This NeXTSTEP port
+    is derived from his 68K Mac version and deliberately draws in four shades of
+    gray, matching a monochrome NeXTstation.</p>
+  <dl class="next-facts">
+    <dt>Version</dt><dd>TimePilot-NeXT V1.91 release (Motorola 68k Mach-O executable, 686,472 bytes)</dd>
+    <dt>Display</dt><dd>640&times;480 default window with cached 2&times; sprites, or an optional 320&times;240 1&times; build; four gray levels</dd>
+    <dt>Sound</dt><dd>NeXTSTEP Sound Kit with 20 clips at 22,050&nbsp;Hz mono, loaded from the app&rsquo;s <code>sounds/</code> directory</dd>
+    <dt>Game modes</dt><dd>One-player or two-player taking turns (both on the keyboard) across five eras (1910, 1940, 1970, 1982, 2001), each ending with a boss</dd>
+  </dl>
+  <p class="next-lead"><strong>Controls:</strong> press <strong>1</strong> or
+    <strong>Space</strong> at the title screen to start, or <strong>2</strong>
+    for two players. Arrow keys or <strong>W&nbsp;A&nbsp;S&nbsp;D</strong> steer;
+    <strong>[</strong> / <strong>]</strong> turn left/right; hold
+    <strong>Space</strong> to fire; <strong>P</strong> pauses or resumes.
+    <strong>Escape</strong> returns to the title screen, and pressing it again
+    quits. During the flying demo, press a game key to return to the title
+    screen. For a high score, type three initials, or use Left/Right to choose
+    each letter and Space to confirm it.</p>
+</section>
+
+<section class="next-about">
+  <h2>Machine profile</h2>
+  <p class="next-lead">Infinite Mac boots NeXTSTEP&nbsp;3.3 on an emulated
+    NeXTstation Turbo Color and mounts the hosted
+    <code>TimePilot-NeXT.dsk</code> as a SCSI disk. No download and no local
+    emulator install is required; the first boot takes a while while the
+    NeXTSTEP runtime and disk chunks download. The mounted disk lives at
+    <code>/timepilot</code> and is not shown as a desktop volume icon.</p>
+  <dl class="next-facts">
+    <dt>Machine</dt><dd>NeXTstation Turbo Color (Previous), 68040</dd>
+    <dt>System</dt><dd>NeXTSTEP 3.3, 1120&times;832, 64&nbsp;MB RAM</dd>
+    <dt>Game disk</dt><dd><code>TimePilot-NeXT.dsk</code> from the TimePilot-NeXT V1.91 <code>tpplay.tgz</code></dd>
+    <dt>Emulator</dt><dd>Infinite Mac (external, WebAssembly)</dd>
+  </dl>
+  <p class="next-lead"><strong>About the picture:</strong> TimePilot-NeXT is the
+    monochrome NeXTSTEP port, drawn in four shades of gray with NeXT&rsquo;s
+    grayscale graphics; its window looks black and white even though the
+    emulated NeXTstation Turbo Color desktop is in color. To use a fully
+    monochrome machine, select a <code>machine=NeXTstation</code> URL instead,
+    though it runs at 25 MHz and is slower.</p>
+  <p class="next-lead">The disk is fetched from raw.githubusercontent.com for the
+    same repository, because Infinite Mac needs a HEAD with
+    <code>Content-Length</code> plus byte-range GETs. The build stamps the
+    repository slug, so a fork fetches its own copy.</p>
+  <p class="next-lead">The image is a 4&nbsp;MiB NeXT disk with a <code>dlV3</code>
+    disk label at sector 0 and a big-endian 4.3BSD UFS1 partition. The filesystem
+    mounts at <code>/timepilot</code> and contains <code>timepilot.app</code>
+    with its executable <code>timepilot</code>, 20 Sound Kit clips and
+    <code>ReadMe.txt</code>. The lowercase names let the one-click launcher type
+    the path using physical key codes, which carry no Shift state through
+    Infinite Mac&rsquo;s embed API. The NeXT label includes a
+    one&rsquo;s-complement checksum at offset 558; without it NeXTSTEP refuses
+    to mount the disk. <code>web/next/make-dsk.py</code> rebuilds the image from
+    the V1.91 <code>tpplay.tgz</code> release archive.</p>
+  <p class="next-lead"><strong>Speed:</strong> this is a complete NeXTSTEP&nbsp;3.3
+    system running under Previous, not a native port, so the host CPU does the
+    emulation work. Boot time and gameplay speed depend on your machine; a fast
+    desktop CPU gives the smoothest result, and a backgrounded tab will feel
+    slower. The first boot downloads the NeXTSTEP runtime and disk chunks; later
+    reloads may reuse the browser cache.</p>
+  <p class="next-lead"><strong>Sound:</strong> Time Pilot initializes the emulated
+    NeXT Sound Kit audio device when it starts, but browsers block audio until a
+    user gesture, so click the game screen once after it appears. If you still
+    hear nothing, check that this tab is not muted and that the system volume is
+    up, or open the player in a full tab.</p>
+</section>
+
+<script>
+  (() => {
+    const frame = document.getElementById('next-frame');
+    const fullTab = document.getElementById('next-full-tab');
+    const launchButton = document.getElementById('next-launch');
+    const launchStatus = document.getElementById('next-launch-status');
+    const bootTip = document.getElementById('next-boot-tip');
+    const busyOverlay = document.getElementById('next-busy');
+    if (!frame) return;
+
+    const repo = document.documentElement.dataset.timepilotRepo || 'anomixer/Time-Pilot';
+    const ref = document.documentElement.dataset.timepilotRef || 'master';
+    const version = document.documentElement.dataset.timepilotDiskVersion || 'local';
+    const diskUrl = `https://raw.githubusercontent.com/${repo}/${ref}/web/next/TimePilot-NeXT.dsk?v=${version}`;
+    const embedUrl = 'https://infinitemac.org/embed?disk=NeXTSTEP%203.3'
+      + '&disk_url=' + encodeURIComponent(diskUrl)
+      + '&ram=64M&screen_scale=1';
+
+    let desktopReady = false;
+    let launching = false;
+    let desktopTimer = 0;
+    const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
+
+    // The embedded emulator sends screen snapshots when asked through
+    // screen_update_messages. A large share of NeXTSTEP's desktop purple
+    // (85,85,119) only appears after boot has reached the Workspace.
+    const isDesktopFrame = (data, width, height) => {
+      let purple = 0;
+      let samples = 0;
+      for (let y = 0; y < height; y += 16) {
+        for (let x = 0; x < width; x += 16) {
+          const index = (y * width + x) * 4;
+          const red = data[index];
+          const green = data[index + 1];
+          const blue = data[index + 2];
+          samples++;
+          if (red >= 80 && red <= 90 && green >= 80 && green <= 90
+              && blue >= 115 && blue <= 125) purple++;
+        }
+      }
+      return samples > 0 && purple / samples > 0.25;
+    };
+
+    const markDesktopReady = () => {
+      if (desktopReady) return;
+      desktopReady = true;
+      if (bootTip) bootTip.hidden = true;
+      if (launchButton) launchButton.disabled = false;
+      if (launchStatus) launchStatus.textContent = 'NeXTSTEP desktop ready.';
+    };
+
+    // Seeing the purple background is not enough on its own: the File Viewer
+    // and menu bar appear in the following moments, and boot-time disk work can
+    // leave the emulator busy. Wait a few seconds after the first purple frame
+    // so the whole desktop is ready before the button is offered.
+    const noteDesktopFrame = () => {
+      if (desktopReady || desktopTimer) return;
+      desktopTimer = setTimeout(() => {
+        desktopTimer = 0;
+        markDesktopReady();
+      }, 7000);
+    };
+
+    window.addEventListener('message', event => {
+      if (event.source !== frame.contentWindow || !event.data
+          || event.data.type !== 'emulator_screen') return;
+      const { data, width, height } = event.data;
+      if (!data || !width || !height) return;
+      const pixels = data instanceof ArrayBuffer ? new Uint8ClampedArray(data) : data;
+      if (isDesktopFrame(pixels, width, height)) noteDesktopFrame();
+    });
+
+    frame.src = embedUrl + '&screen_update_messages=true&screen_update_interval=3000';
+    if (fullTab) fullTab.href = embedUrl;
+
+    const postMouse = (deltaX, deltaY) => frame.contentWindow.postMessage({
+      type: 'emulator_mouse_move', x: 0, y: 0, deltaX, deltaY,
+    }, '*');
+    const postButton = (type, button = 0) => frame.contentWindow.postMessage({
+      type, button,
+    }, '*');
+    const postKey = (type, code) => frame.contentWindow.postMessage({
+      type, code,
+    }, '*');
+
+    const click = async () => {
+      postButton('emulator_mouse_down');
+      await wait(70);
+      postButton('emulator_mouse_up');
+      await wait(100);
+    };
+    const doubleClick = async () => {
+      await click();
+      await click();
+    };
+
+    // Infinite Mac's control messages carry physical key codes but no Shift
+    // modifier, so the disk uses lowercase names and this path needs no
+    // shifted characters.
+    const keyCodeFor = character => {
+      if (character === '/') return 'Slash';
+      if (character === '.') return 'Period';
+      if (character === ' ') return 'Space';
+      if (character >= 'a' && character <= 'z') return 'Key' + character.toUpperCase();
+      if (character >= '0' && character <= '9') return 'Digit' + character;
+      return undefined;
+    };
+    const pressKey = async code => {
+      postKey('emulator_key_down', code);
+      await wait(90);
+      postKey('emulator_key_up', code);
+      await wait(90);
+    };
+
+    // The game disk mounts at /timepilot; the default File Viewer view is
+    // /me. The File Viewer title bar is at (300,30); NextApps is at (300,72)
+    // and Terminal.app at (256,395) on the 1120x832 NeXTSTEP desktop. Small
+    // paced deltas avoid mouse acceleration, and generous pauses let a slower
+    // host or a background boot finish before each click.
+    const launchTimePilot = async () => {
+      if (launching || !desktopReady) return;
+      launching = true;
+      if (launchButton) launchButton.disabled = true;
+      if (busyOverlay) busyOverlay.classList.add('show');
+      if (launchStatus) {
+        launchStatus.textContent = 'Starting TimePilot (don\'t move the mouse or press keys; about a minute)\u2026';
+      }
+
+      // Clamp the emulated cursor against the top-left edge. Send the edge
+      // motion in small paced chunks instead of one huge burst, so a slow
+      // emulator cannot leave a backlog of queued mouse steps.
+      for (let i = 0; i < 60; i++) { postMouse(-20, -20); await wait(200); }
+
+      // Bring File Viewer forward even if another window (for example
+      // Finder) was left open, then walk to NextApps.
+      for (let i = 0; i < 60; i++) { postMouse(5, 0); await wait(140); }
+      for (let i = 0; i < 6; i++) { postMouse(0, 5); await wait(140); }
+      await click();
+      await wait(500);
+      for (let i = 0; i < 8; i++) { postMouse(0, 5); await wait(140); }
+      postMouse(0, 2);
+      await wait(140);
+      await wait(350);
+      await doubleClick();
+      await wait(3000);
+
+      // Move to the Terminal.app icon inside NextApps and open it.
+      for (let i = 0; i < 8; i++) { postMouse(-5, 0); await wait(140); }
+      postMouse(-4, 0);
+      await wait(140);
+      for (let i = 0; i < 64; i++) { postMouse(0, 5); await wait(140); }
+      postMouse(0, 3);
+      await wait(140);
+      await wait(350);
+      await doubleClick();
+      await wait(4000);
+
+      for (const character of '/timepilot/timepilot.app/timepilot') {
+        await pressKey(keyCodeFor(character));
+      }
+      await pressKey('Enter');
+      await wait(5000);
+      if (busyOverlay) busyOverlay.classList.remove('show');
+      if (launchStatus) {
+        launchStatus.textContent = 'TimePilot is open \u2014 click the game window, then press 1 or Space.';
+      }
+    };
+
+    if (launchButton) {
+      launchButton.addEventListener('click', () => void launchTimePilot());
+    }
+
+    const stage = document.querySelector('.next-screen');
+    const zoom = document.querySelector('.next-zoom');
+    const header = document.querySelector('.next-top');
+    const tip = document.querySelector('.next-tip');
+    if (!stage || !zoom) return;
+    const BASE_W = 1120;
+    const BASE_H = 832;
+    const updateStageOffset = () => {
+      const reserved = (header ? header.getBoundingClientRect().height : 0)
+        + (tip ? tip.getBoundingClientRect().height : 0);
+      document.documentElement.style.setProperty('--next-stage-offset', `${reserved}px`);
+    };
+    const fit = () => {
+      updateStageOffset();
+      const rect = stage.getBoundingClientRect();
+      const scale = Math.min(rect.width / BASE_W, rect.height / BASE_H);
+      const x = (rect.width - BASE_W * scale) / 2;
+      const y = (rect.height - BASE_H * scale) / 2;
+      zoom.style.transform = `translate(${x}px, ${y}px) scale(${scale})`;
+    };
+    fit();
+    addEventListener('resize', fit, { passive: true });
+    addEventListener('orientationchange', fit, { passive: true });
+    if ('ResizeObserver' in window) {
+      const observer = new ResizeObserver(fit);
+      observer.observe(stage);
+      if (header) observer.observe(header);
+      if (tip) observer.observe(tip);
+    }
+  })();
+</script>
+
+</body>
+</html>
