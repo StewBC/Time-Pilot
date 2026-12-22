@@ -83,13 +83,6 @@ const macDiskVersion = createHash("sha256")
   .digest("hex")
   .slice(0, 8);
 
-// The Archimedes page points at the HostFS zip as a static asset.  Version the
-// landing-page link so a changed archive gets a fresh page URL.
-const archieZipVersion = createHash("sha256")
-  .update(readFileSync(join(archieDir, "TimePilot-RISCOS-HostFS.zip")))
-  .digest("hex")
-  .slice(0, 8);
-
 // The BeOS player points at the CD image as a static asset.  Version the
 // landing-page link so a rebuilt disc gets a fresh page URL.
 const beosIsoVersion = createHash("sha256")
@@ -168,7 +161,9 @@ copy(join(here, "style.css"), join(outDir, "style.css"));
 // and point repository links at whichever fork is doing the deployment.  The
 // IIvera release URL is protected first because its asset only exists in this
 // fork, not in upstream releases.
-const archieZipUrl = `https://raw.githubusercontent.com/${repoSlug}/${refName}/web/archie/TimePilot-RISCOS-HostFS.zip?v=${archieZipVersion}`;
+// Archimedes Live detects archive type from the URL filename, so this URL must
+// end in .zip; a ?v= cache-buster breaks its ZIP detection.
+const archieZipUrl = `https://raw.githubusercontent.com/${repoSlug}/${refName}/web/archie/TimePilot-RISCOS-HostFS.zip`;
 const archieLaunchUrl = "https://archi.medes.live/#disc="
   + encodeURIComponent(archieZipUrl)
   + "&autoboot=" + encodeURIComponent("filer_run HostFS:$.!TimePilot")
