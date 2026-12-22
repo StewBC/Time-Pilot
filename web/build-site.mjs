@@ -33,6 +33,8 @@ const archieDir = join(here, "archie");
 const archieOut = join(outDir, "archie");
 const beosDir = join(here, "beos");
 const beosOut = join(outDir, "beos");
+const nextDir = join(here, "next");
+const nextOut = join(outDir, "next");
 
 // GitHub Actions sets GITHUB_REPOSITORY for the repository that owns the
 // workflow.  Using it here means the same source deploys correctly from a
@@ -95,6 +97,14 @@ const beosIsoVersion = createHash("sha256")
   .digest("hex")
   .slice(0, 8);
 
+// The NeXTSTEP player fetches its disk image from raw.githubusercontent.com.
+// Stamp a short content hash into the page and the landing-page link so a
+// rebuilt disk is never mistaken for an older cached copy.
+const nextDiskVersion = createHash("sha256")
+  .update(readFileSync(join(nextDir, "TimePilot-NeXT.dsk")))
+  .digest("hex")
+  .slice(0, 8);
+
 // Commander X16 player.  assembleX16 copies the emulator, game files, shell
 // and title art into the destination directory.
 const x16Files = await assembleX16(x16Out, {
@@ -137,6 +147,19 @@ const beosPage = readFileSync(join(beosOut, "index.html"), "utf8")
   .replaceAll('data-timepilot-ref="master"', `data-timepilot-ref="${refName}"`);
 writeFileSync(join(beosOut, "index.html"), beosPage);
 
+// NeXTSTEP player: a static page around Infinite Mac plus the game's UFS disk
+// image.  Infinite Mac mounts it as a SCSI disk at /timepilot; the page's
+// Launch TimePilot button opens NextApps and Terminal, then runs the game.
+requireFile(join(nextDir, "index.html"), "the NeXTSTEP player page is missing");
+requireFile(join(nextDir, "TimePilot-NeXT.dsk"), "the TimePilot NeXT disk image is missing");
+copy(join(nextDir, "index.html"), join(nextOut, "index.html"));
+copy(join(nextDir, "TimePilot-NeXT.dsk"), join(nextOut, "TimePilot-NeXT.dsk"));
+const nextPage = readFileSync(join(nextOut, "index.html"), "utf8")
+  .replaceAll('data-timepilot-repo="anomixer/Time-Pilot"', `data-timepilot-repo="${repoSlug}"`)
+  .replaceAll('data-timepilot-ref="master"', `data-timepilot-ref="${refName}"`)
+  .replaceAll('data-timepilot-disk-version="__NEXT_DISK_VERSION__"', `data-timepilot-disk-version="${nextDiskVersion}"`);
+writeFileSync(join(nextOut, "index.html"), nextPage);
+
 // Landing page and its title art.
 copy(join(here, "index.html"), join(outDir, "index.html"));
 copy(join(here, "style.css"), join(outDir, "style.css"));
@@ -153,7 +176,8 @@ const landing = readFileSync(join(outDir, "index.html"), "utf8")
   .replace(/href="wasm\/"/g, `href="wasm/?v=${wasmVersion}"`)
   .replace(/href="mac\/"/g, `href="mac/?v=${macDiskVersion}"`)
   .replace(/href="archie\/"/g, `href="archie/?v=${archieZipVersion}"`)
-  .replace(/href="beos\/"/g, `href="beos/?v=${beosIsoVersion}"`);
+  .replace(/href="beos\/"/g, `href="beos/?v=${beosIsoVersion}"`)
+  .replace(/href="next\/"/g, `href="next/?v=${nextDiskVersion}"`);
 writeFileSync(join(outDir, "index.html"), landing);
 for (const [source, name] of [
   [join(repo, "TimePilot-16bit-C", "sprites", "logo.png"), "timepilot-logo.png"],
@@ -232,6 +256,15 @@ const players = {
       runtime: "Infinite Mac / DingusPPC, Power Macintosh 7300, BeOS 5 Pro PowerPC, 64 MB RAM, 640x480",
       note: "Hosts TimePilot-BeOS.iso as a CD-ROM; the game runs from the TimePilot disc on the BeOS desktop",
     },
+    {
+      id: "nextstep33",
+      title: "TimePilot-NeXT",
+      path: "next/",
+      kind: "emulated",
+      source: "TimePilot-NeXT",
+      runtime: "Infinite Mac / Previous, NeXTstation Turbo Color, 68040, NeXTSTEP 3.3, 64 MB RAM, 1120x832",
+      note: "Hosts TimePilot-NeXT.dsk as a SCSI disk mounted at /timepilot; the page's Launch TimePilot button opens Terminal and runs /timepilot/timepilot.app/timepilot",
+    },
   ],
 };
 writeFileSync(join(outDir, "players.json"), JSON.stringify(players, null, 2) + "\n");
@@ -256,4 +289,5 @@ console.log(`  x16/   ${(total(x16Out) / 1048576).toFixed(1)} MiB  (${x16Files.l
 console.log(`  mac/   ${(total(macOut) / 1048576).toFixed(1)} MiB  (Infinite Mac player + disk)`);
 console.log(`  archie/${(total(archieOut) / 1048576).toFixed(1)} MiB  (Archimedes Live player + archive)`);
 console.log(`  beos/  ${(total(beosOut) / 1048576).toFixed(1)} MiB  (Infinite Mac player + CD image)`);
+console.log(`  next/  ${(total(nextOut) / 1048576).toFixed(1)} MiB  (Infinite Mac player + NeXTSTEP disk)`);
 console.log(`  index.html + assets + players.json`);

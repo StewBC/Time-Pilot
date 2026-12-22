@@ -22,8 +22,9 @@ There are five levels: 1910, 1940, 1970, 1982 and 2001. After the fifth level is
   
 ## Play in a browser
 
-The repository now builds a static GitHub Pages site that runs five of the ports
-directly in the browser, with links to the emulated Apple II versions:
+The repository now builds a static GitHub Pages site that presents the ports,
+with direct in-browser players for several of them and links to the emulated
+Apple II versions:
 
 **https://stewbc.github.io/Time-Pilot/**
 
@@ -36,6 +37,7 @@ directly in the browser, with links to the emulated Apple II versions:
 | Macintosh 68k (`TimePilot-Mac68k`) | [Play](https://stewbc.github.io/Time-Pilot/mac/) | Infinite Mac boots System 7.5 at 640×480 with 8 MB RAM and mounts the hosted `Time.Pilot-m68k.dsk` as a second disk |
 | Acorn Archimedes (`TimePilot-Archie`) | [Play](https://stewbc.github.io/Time-Pilot/archie/) | Archimedes Live boots an A3020 (ARM250 @ 12 MHz, 4 MB RAM) with RISC OS 3.11, unpacks the hosted `TimePilot-RISCOS-HostFS.zip` onto HostFS, and autoboots `!TimePilot` |
 | BeOS (`TimePilot-BeOS`) | [Play](https://stewbc.github.io/Time-Pilot/beos/) | Infinite Mac boots BeOS 5 Pro (PowerPC) at 640×480 with 64 MB RAM and mounts the hosted `TimePilot-BeOS.iso` as a second CD-ROM |
+| NeXTSTEP 3.3 (`TimePilot-NeXT`) | [Play](https://stewbc.github.io/Time-Pilot/next/) | Infinite Mac boots NeXTSTEP 3.3 on a NeXTstation Turbo Color at 1120×832 with 64 MB RAM and mounts the hosted `TimePilot-NeXT.dsk` at `/timepilot`; the **Launch TimePilot** button opens Terminal and runs `/timepilot/timepilot.app/timepilot` |
 
 The a2vera link uses the `TimePilot-IIvera.hdv` release from `anomixer/Time-Pilot`
 releases.  Anomixer made the Vera version.
@@ -64,6 +66,21 @@ then started from the disc. `web/beos/make-iso.py` rebuilds the image (it needs
 `pip install pycdlib`). The emulator's CD-ROM proxy fetches the ISO, so unlike
 the Macintosh floppy it does not need cross-origin byte-range headers.
 
+The NeXTSTEP player is the `web/next/` page around Infinite Mac. Its
+`TimePilot-NeXT.dsk` is built from the V1.91 `tpplay.tgz` archive and contains
+`timepilot.app` with all 20 Sound Kit clips in a 4 MiB NeXT `dlV3` disk with an
+auto-mounted 4.3BSD UFS partition. The label includes the one's-complement
+checksum at offset 558 that NeXTSTEP requires; the filesystem mounts at
+`/timepilot`. The page passes the disk through `disk_url`, so the emulated
+NeXTstation sees it as a SCSI disk. A **Launch TimePilot** button watches for
+the desktop and drives Infinite Mac's `postMessage` control API to open
+NextApps, launch Terminal and run the game; the archive's mixed-case
+`TimePilot.app`/`TimePilot` names are stored lowercase so the automated typing
+cannot lose Shift modifiers. `web/next/make-dsk.py` rebuilds the image (it needs
+NetBSD/MirBSD `makefs`).
+Like the Macintosh floppy, the disk is fetched from `raw.githubusercontent.com`
+with range requests, and the build stamps the repository slug for forks.
+
 The Commander X16 player uses the official X16Community wasm build; that build
 does not currently enable VERA PCM audio, so it is silent. The native
 WebAssembly port has audio.
@@ -87,9 +104,13 @@ bash TimePilot-CX16/web/build.sh
 node web/build-site.mjs
 ```
 
-The two committed binary assets are the Macintosh floppy and the BeOS CD
-image. Both are produced from their ports' V1.9 releases; the BeOS image can be
-regenerated with `python web/beos/make-iso.py` after installing `pycdlib`.
+The three committed binary assets are the Macintosh floppy, the BeOS CD image
+and the NeXTSTEP disk image. The Macintosh and BeOS images come from their
+ports' V1.9 releases; the BeOS image can be regenerated with
+`python web/beos/make-iso.py` after installing `pycdlib`. The NeXTSTEP disk is
+built from the V1.91 `tpplay.tgz` archive and can be regenerated with
+`python web/next/make-dsk.py` after installing `makefs`
+(Ubuntu/Debian: `sudo apt install makefs`).
 
 To preview the result locally, serve the assembled directory over HTTP (the
 WebAssembly and emulator players need HTTP, not `file://`):
