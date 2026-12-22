@@ -168,14 +168,20 @@ copy(join(here, "style.css"), join(outDir, "style.css"));
 // and point repository links at whichever fork is doing the deployment.  The
 // IIvera release URL is protected first because its asset only exists in this
 // fork, not in upstream releases.
+const archieZipUrl = `https://raw.githubusercontent.com/${repoSlug}/${refName}/web/archie/TimePilot-RISCOS-HostFS.zip?v=${archieZipVersion}`;
+const archieLaunchUrl = "https://archi.medes.live/#disc="
+  + encodeURIComponent(archieZipUrl)
+  + "&autoboot=" + encodeURIComponent("filer_run HostFS:$.!TimePilot")
+  + "&preset=a3020";
+const archieLaunchHref = archieLaunchUrl.replaceAll("&", "&amp;");
 const landing = readFileSync(join(outDir, "index.html"), "utf8")
   .replaceAll(iiveraUrl, "__IIVERA_HDV__")
   .replace(/https:\/\/github\.com\/anomixer\/Time-Pilot/g, repoUrl)
   .replace(/anomixer\/Time-Pilot/g, repoSlug)
   .replaceAll("__IIVERA_HDV__", iiveraUrl)
+  .replaceAll("__ARCHIE_LAUNCH_HREF__", archieLaunchHref)
   .replace(/href="wasm\/"/g, `href="wasm/?v=${wasmVersion}"`)
   .replace(/href="mac\/"/g, `href="mac/?v=${macDiskVersion}"`)
-  .replace(/href="archie\/"/g, `href="archie/?v=${archieZipVersion}"`)
   .replace(/href="beos\/"/g, `href="beos/?v=${beosIsoVersion}"`)
   .replace(/href="next\/"/g, `href="next/?v=${nextDiskVersion}"`);
 writeFileSync(join(outDir, "index.html"), landing);
@@ -241,11 +247,11 @@ const players = {
     {
       id: "archie",
       title: "TimePilot-Archie",
-      path: "archie/",
-      kind: "emulated",
+      kind: "external",
+      url: archieLaunchUrl,
       source: "TimePilot-Archie",
       runtime: "Archimedes Live / Arculator, Acorn A3020, ARM250 @ 12 MHz, 4 MB RAM",
-      note: "Hosts TimePilot-RISCOS-HostFS.zip; Archimedes Live unpacks it onto HostFS and autoboots !TimePilot",
+      note: "Opens Archimedes Live top-level with TimePilot-RISCOS-HostFS.zip; it unpacks the archive onto HostFS and autoboots !TimePilot",
     },
     {
       id: "beos",

@@ -58,7 +58,9 @@ HostFS needs). The page passes the zip through the `disc` hash parameter and an
 over CORS, unpacks it, and starts the app. Archimedes Live requires cross-origin
 isolation, so it cannot run embedded in an iframe on GitHub Pages; the page's
 button and top-bar link open the share URL top-level, where Archimedes Live
-provides its own COOP/COEP headers.
+provides its own COOP/COEP headers. The landing page's Archimedes card links
+directly to that top-level share URL, so players skip the intermediate page;
+`web/archie/` remains for the Game and Machine profiles.
 
 The BeOS player is the `web/beos/` page around Infinite Mac. Its
 `TimePilot-BeOS.iso` is built from the TimePilot-BeOS V1.9 release binary and

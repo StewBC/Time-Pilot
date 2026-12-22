@@ -105,7 +105,7 @@
           <strong>!TimePilot</strong> from the URL &mdash; no local emulator and
           no manual file drop.</p>
         <p class="meta">RISC OS 3.11 &middot; A3020 &middot; 4 MB RAM &middot; Archimedes Live</p>
-        <a class="btn primary" href="archie/">Open the Archimedes</a>
+        <a class="btn primary" href="__ARCHIE_LAUNCH_HREF__" target="_blank" rel="noopener">Open the Archimedes &nearr;</a>
       </article>
 
       <article class="card">
@@ -165,13 +165,15 @@
           boots System&nbsp;7.5 and fetches <code>mac/Time.Pilot-m68k.dsk</code> as a
           second disk; the disk and the emulator are both external to the WASM/X16
           players.</p>
-        <p>The Archimedes page opens Archimedes Live in its own top-level tab
-          because the current Archimedes Live build requires cross-origin
-          isolation and cannot run in an iframe on static GitHub Pages. Its
-          share URL carries the <code>disc</code> URL for
+        <p>The Archimedes card opens Archimedes Live directly in its own
+          top-level tab because the current Archimedes Live build requires
+          cross-origin isolation and cannot run in an iframe on static GitHub
+          Pages. Its share URL carries the <code>disc</code> URL for
           <code>archie/TimePilot-RISCOS-HostFS.zip</code> and an
           <code>autoboot</code> command, so the archive is unpacked onto HostFS
-          and the game starts without a local file picker.</p>
+          and the game starts without a local file picker. The <code>archie/</code>
+          page keeps the Game and Machine profiles and the same top-level launch
+          button.</p>
         <p>The BeOS card also embeds Infinite Mac. It boots BeOS&nbsp;5 Pro on a
           Power Macintosh 7300 and passes <code>beos/TimePilot-BeOS.iso</code> as a
           CD-ROM URL, so the game appears on the BeOS desktop already mounted. The
