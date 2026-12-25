@@ -9,6 +9,11 @@
 
 // Types
 #include <stdint.h>
+#ifdef __APPLE__
+// Use OpenAL Soft's declarations before FreeALUT includes Apple's framework headers.
+#include <AL/al.h>
+#include <AL/alc.h>
+#endif
 #include <AL/alut.h>
 
 // Constants

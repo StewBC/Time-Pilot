@@ -27,11 +27,29 @@ include("src/version.cmake.h")
 project(time_pilot VERSION "${TIME_PILOT_VERSION}" LANGUAGES C)
 message(STATUS "${PROJECT_NAME} version ${PROJECT_VERSION}")
 
-find_package(OpenAL CONFIG REQUIRED)
-find_package(FreeALUT CONFIG REQUIRED)
 if (APPLE)
+	# Use OpenAL Soft's CMake package on Apple Silicon and Intel Macs.
+	find_package(OpenAL CONFIG REQUIRED HINTS /opt/homebrew/opt/openal-soft /usr/local/opt/openal-soft)
+
+	# Homebrew FreeALUT lacks a package config. Prefer its static library
+	# so ALUT and the game both use OpenAL Soft instead of mixing runtimes.
+	find_path(ALUT_INCLUDE_DIR AL/alut.h HINTS /usr/local/include /opt/homebrew/opt/freealut/include)
+	find_library(ALUT_LIBRARY NAMES libalut.a alut NAMES_PER_DIR
+		HINTS /usr/local/lib /opt/homebrew/opt/freealut/lib)
+	if (NOT ALUT_INCLUDE_DIR OR NOT ALUT_LIBRARY)
+		message(FATAL_ERROR "FreeALUT is required. Install it with 'brew install freealut'.")
+	endif ()
+	add_library(FreeALUT::alut UNKNOWN IMPORTED)
+	set_target_properties(FreeALUT::alut PROPERTIES
+		IMPORTED_LOCATION "${ALUT_LIBRARY}"
+		INTERFACE_INCLUDE_DIRECTORIES "${ALUT_INCLUDE_DIR}"
+	)
+
 	find_package(OpenGL REQUIRED)
 	find_library(COCOA_LIBRARY Cocoa)
+else ()
+	find_package(OpenAL CONFIG REQUIRED)
+	find_package(FreeALUT CONFIG REQUIRED)
 endif ()
 
 # Files needed to create executable.
@@ -142,7 +160,7 @@ if (MSVC OR _MSVC)
 endif()
 
 # Install
-set(TIME_PILOT_INSTALL_DIR "${CMAKE_BINARY_DIR}/..")
+get_filename_component(TIME_PILOT_INSTALL_DIR "${CMAKE_BINARY_DIR}" DIRECTORY)
 message(STATUS "time_pilot -- ${PROJECT_NAME} will be installed to ${TIME_PILOT_INSTALL_DIR}")
 
 # Installation.

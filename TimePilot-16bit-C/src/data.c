@@ -1003,6 +1003,7 @@ int16_t dataInit() {
             if(audioSourceBuffers[i]) {
                 alGenSources(1, &audioSourceHandles[i]);
                 alSourcei(audioSourceHandles[i], AL_BUFFER, audioSourceBuffers[i]);
+                printf("Loaded %s\n", fileName);
             } else {
                 printf("Audio for %s not created\n", fileName);
             }

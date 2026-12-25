@@ -10,6 +10,8 @@
 
 #include "audio.h"
 
+#include <stdio.h>
+
 //-----------------------------------------------------------------------------
 void audioCleanup() {
     audioIsInit = 0;
@@ -25,18 +27,28 @@ void audioConfigSource(int16_t source, int16_t flag, int16_t state) {
 
 //-----------------------------------------------------------------------------
 void audioInit() {
+#ifdef __EMSCRIPTEN__
+    // The Web Audio shim has a void alutInit and no ALUT error API.
     alutInit(0, 0);
-    if (alGetError() != AL_NO_ERROR) {
-        alutExit();
+#else
+    if (alutInit(0, 0) == AL_FALSE) {
+        ALenum error = alutGetError();
+        printf("ALUT Init Failed: %s\n", alutGetErrorString(error));
         return;
     }
+    printf("Audio Initialized successfully!\n");
+#endif
 
     audioIsInit = 1;
 }
 
 //-----------------------------------------------------------------------------
 int16_t audioIsSourcePlaying(int16_t source) {
+#ifdef __EMSCRIPTEN__
     ALuint state = AL_STOPPED;
+#else
+    ALint state = AL_STOPPED;
+#endif
     if(audioSourceHandles[source]) {
         alGetSourcei(audioSourceHandles[source], AL_SOURCE_STATE, &state);
     }
