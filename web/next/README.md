@@ -131,3 +131,20 @@ initializes when it starts. Browsers keep their audio context suspended until a
 user gesture, so click the game screen once after the window appears. If audio
 is still missing, check for a muted tab or system volume, or use **Open full
 tab** to rule out an embedding issue.
+
+The player tries to run Infinite Mac in SharedArrayBuffer mode. GitHub Pages
+cannot send COOP/COEP headers, so the site's root `sw.js` service worker adds
+`Cross-Origin-Opener-Policy: same-origin` and
+`Cross-Origin-Embedder-Policy: require-corp` to the `/next/` navigation, and the
+page reloads once after the worker is ready. That gives the embedded Infinite
+Mac iframe an isolated context with SharedArrayBuffer and Infinite Mac's bounded
+audio queue instead of its fallback path. **Open full tab** also runs the player
+in an isolated top-level context.
+
+If service workers or cross-origin isolation are unavailable in a browser or
+hosting setup, Infinite Mac falls back to an unbounded audio queue and sound
+effects can trail noticeably behind the picture. That is a limitation of the
+Infinite Mac/Previous browser audio path rather than the app: sound timing is
+correct on real NeXT hardware and in a local Previous emulator. Even in isolated
+mode, some delay remains from WebAudio and the audio hardware; wired output
+usually has less latency than Bluetooth.

@@ -344,7 +344,16 @@
     NeXT Sound Kit audio device when it starts, but browsers block audio until a
     user gesture, so click the game screen once after it appears. If you still
     hear nothing, check that this tab is not muted and that the system volume is
-    up, or open the player in a full tab.</p>
+    up, or open the player in a full tab. The embedded player tries to enable
+    cross-origin isolation with a service worker so Infinite Mac can use
+    SharedArrayBuffer and its bounded audio queue; opening the player in a full
+    tab gives the same isolated top-level context. On a first visit, the page can
+    reload once while the worker activates. If isolation or service workers are
+    unavailable, Infinite Mac falls back to an unbounded audio queue
+    and sound effects can trail noticeably behind the picture. That latency is a
+    limitation of the emulator's audio path, not the app; remaining delay also
+    depends on the browser and audio hardware. Sound timing is correct on real
+    NeXT hardware and in a local Previous emulator.</p>
 </section>
 
 <script>
@@ -419,8 +428,38 @@
       if (isDesktopFrame(pixels, width, height)) noteDesktopFrame();
     });
 
-    frame.src = embedUrl + '&screen_update_messages=true&screen_update_interval=3000';
     if (fullTab) fullTab.href = embedUrl;
+
+    const startEmbed = () => {
+      frame.src = embedUrl + '&screen_update_messages=true&screen_update_interval=3000';
+    };
+
+    // GitHub Pages cannot send COOP/COEP headers. A service worker adds them
+    // for the /next/ navigation so the Infinite Mac iframe gets SharedArrayBuffer
+    // and Infinite Mac's bounded audio queue instead of its unbounded fallback.
+    // Reload once after the worker is ready; sessionStorage prevents a loop if
+    // this browser's service worker response headers are not honoured.
+    const isolationAttemptKey = 'timepilot-next-isolation-attempt';
+    let isolationAttemptAllowed = false;
+    try {
+      if (!sessionStorage.getItem(isolationAttemptKey)) {
+        sessionStorage.setItem(isolationAttemptKey, '1');
+        isolationAttemptAllowed = true;
+      }
+    } catch {}
+    if (!window.crossOriginIsolated && isolationAttemptAllowed
+        && 'serviceWorker' in navigator) {
+      navigator.serviceWorker.register('../sw.js')
+        .then(() => navigator.serviceWorker.ready)
+        .then(() => window.location.reload())
+        .catch(error => {
+          try { sessionStorage.removeItem(isolationAttemptKey); } catch {}
+          console.warn('NeXTSTEP audio isolation service worker failed; using fallback mode.', error);
+          startEmbed();
+        });
+    } else {
+      startEmbed();
+    }
 
     const postMouse = (deltaX, deltaY) => frame.contentWindow.postMessage({
       type: 'emulator_mouse_move', x: 0, y: 0, deltaX, deltaY,

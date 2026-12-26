@@ -157,6 +157,12 @@ writeFileSync(join(nextOut, "index.html"), nextPage);
 copy(join(here, "index.html"), join(outDir, "index.html"));
 copy(join(here, "style.css"), join(outDir, "style.css"));
 
+// GitHub Pages cannot add response headers. The root service worker adds
+// COOP/COEP to the /next/ navigation so the NeXTSTEP player gets
+// SharedArrayBuffer instead of Infinite Mac's fallback audio path.
+requireFile(join(here, "sw.js"), "the audio isolation service worker is missing");
+copy(join(here, "sw.js"), join(outDir, "sw.js"));
+
 // Keep the source landing page clean, but make the deployed links versioned
 // and point repository links at whichever fork is doing the deployment.  The
 // IIvera release URL is protected first because its asset only exists in this
