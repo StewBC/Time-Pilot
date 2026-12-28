@@ -53,8 +53,11 @@
         <p>The original 16-bit C port compiled to WebAssembly with Emscripten. The game
           runs at its own 60&nbsp;Hz, draws through a custom <code>tigr</code> canvas
           backend, and plays through WebAudio. No emulator in the middle.</p>
-        <p class="meta">Keyboard · gamepad · fullscreen</p>
-        <a class="btn primary" href="wasm/">Play the native port</a>
+        <p class="meta">Keyboard · gamepad · touch · fullscreen</p>
+        <div class="card-actions">
+          <a class="btn primary" href="wasm/">▶ Play the native port</a>
+          <span class="download-spacer" aria-hidden="true"></span>
+        </div>
       </article>
 
       <article class="card">
@@ -64,7 +67,12 @@
           X16Community WebAssembly emulator r49. VERA sprites, 512&nbsp;KB of banked
           RAM, and the original KERNAL boot.</p>
         <p class="meta">Keyboard · gamepad · 640×480 VERA screen · no audio in this wasm build</p>
-        <a class="btn primary" href="x16/">Boot the X16</a>
+        <div class="card-actions">
+          <a class="btn primary" href="x16/">▶ Boot the X16</a>
+          <div class="card-downloads">
+            <a class="btn" href="https://github.com/StewBC/Time-Pilot/releases/latest/download/TIME-PILOT-CX16.zip">▼ Download CX16 .zip</a>
+          </div>
+        </div>
       </article>
 
       <article class="card">
@@ -73,7 +81,12 @@
         <p>An Apple IIe/II+ build driving the VERA video and audio board. Loaded into
           a2vera from the latest GitHub release asset.</p>
         <p class="meta">TimePilot-IIvera.hdv</p>
-        <a class="btn primary" href="https://apple2ts.com/?theme=dark&amp;slot2=vera&amp;tab=vera#https://github.com/anomixer/Time-Pilot/releases/latest/download/TimePilot-IIvera.hdv" target="_blank" rel="noopener">Open a2vera ↗</a>
+        <div class="card-actions">
+          <a class="btn primary" href="https://apple2ts.com/?theme=dark&amp;slot2=vera&amp;tab=vera#https://github.com/anomixer/Time-Pilot/releases/latest/download/TimePilot-IIvera.hdv" target="_blank" rel="noopener">▶ Open a2vera ↗</a>
+          <div class="card-downloads">
+            <a class="btn" href="https://github.com/anomixer/Time-Pilot/releases/latest/download/TimePilot-IIvera.hdv">▼ Download .hdv</a>
+          </div>
+        </div>
       </article>
 
       <article class="card">
@@ -83,7 +96,12 @@
           bitmap graphics. Opens the a2gsemu Apple IIgs emulator with the hosted
           TimePilot game URL loaded.</p>
         <p class="meta">core=gs2 · 2 MB RAM</p>
-        <a class="btn primary" href="https://a2gsemu-ia.pages.dev/?lang=en&amp;core=gs2&amp;game=https%3A%2F%2Fgithub.com%2FStewBC%2FTime-Pilot" target="_blank" rel="noopener">Open a2gsemu ↗</a>
+        <div class="card-actions">
+          <a class="btn primary" href="https://a2gsemu-ia.pages.dev/?lang=en&amp;core=gs2&amp;game=https%3A%2F%2Fgithub.com%2FStewBC%2FTime-Pilot" target="_blank" rel="noopener">▶ Open a2gsemu ↗</a>
+          <div class="card-downloads">
+            <a class="btn" href="https://github.com/StewBC/Time-Pilot/releases/latest/download/timepilot_gs_v1.6.po">▼ Download .po</a>
+          </div>
+        </div>
       </article>
 
       <article class="card">
@@ -93,7 +111,13 @@
           System&nbsp;7.5. This page embeds Infinite Mac with the TimePilot disk
           image mounted as a second drive, so there is nothing to install.</p>
         <p class="meta">System 7.5 &middot; 640&times;480 &middot; 8 MB RAM &middot; Infinite Mac</p>
-        <a class="btn primary" href="mac/">Open the Macintosh</a>
+        <div class="card-actions">
+          <a class="btn primary" href="mac/">▶ Open the Macintosh</a>
+          <div class="card-downloads">
+            <a class="btn" href="https://github.com/StewBC/Time-Pilot/releases/latest/download/Time.Pilot-m68k.dsk">▼ Download .dsk</a>
+            <a class="btn" href="https://github.com/StewBC/Time-Pilot/releases/latest/download/Time.Pilot-m68k.bin">▼ Download .bin</a>
+          </div>
+        </div>
       </article>
 
       <article class="card">
@@ -105,7 +129,13 @@
           <strong>!TimePilot</strong> from the URL &mdash; no local emulator and
           no manual file drop.</p>
         <p class="meta">RISC OS 3.11 &middot; A3020 &middot; 4 MB RAM &middot; Archimedes Live</p>
-        <a class="btn primary" href="__ARCHIE_LAUNCH_HREF__" target="_blank" rel="noopener">Open the Archimedes &nearr;</a>
+        <div class="card-actions">
+          <a class="btn primary" href="__ARCHIE_LAUNCH_HREF__" target="_blank" rel="noopener">▶ Open the Archimedes &nearr;</a>
+          <div class="card-downloads">
+            <a class="btn" href="https://github.com/StewBC/Time-Pilot/releases/latest/download/TimePilot-RISCOS.zip">▼ Download RISC OS .zip</a>
+            <a class="btn" href="https://github.com/StewBC/Time-Pilot/releases/latest/download/TimePilot-RISCOS-HostFS.zip">▼ Download HostFS .zip</a>
+          </div>
+        </div>
       </article>
 
       <article class="card">
@@ -115,7 +145,13 @@
           Infinite Mac mounts the TimePilot CD, so no local setup is needed.
           Best on Apple Silicon Macs; x86 browsers may stutter.</p>
         <p class="meta">BeOS 5 Pro &middot; 640&times;480 &middot; 64 MB RAM &middot; Infinite Mac</p>
-        <a class="btn primary" href="beos/">Open BeOS</a>
+        <div class="card-actions">
+          <a class="btn primary" href="beos/">▶ Open BeOS</a>
+          <div class="card-downloads">
+            <a class="btn" href="https://github.com/StewBC/Time-Pilot/releases/latest/download/TimePilot-BeOS.zip">▼ Download BeOS .zip</a>
+            <span class="download-spacer" aria-hidden="true"></span>
+          </div>
+        </div>
       </article>
 
       <article class="card">
@@ -126,7 +162,13 @@
           the page's <strong>Launch TimePilot</strong> button drives Terminal and starts the game
           for you. It is a full 68k system, so boot and play speed depend on your CPU.</p>
         <p class="meta">NeXTSTEP 3.3 &middot; 1120&times;832 &middot; 64 MB RAM &middot; Infinite Mac</p>
-        <a class="btn primary" href="next/">Open NeXTSTEP</a>
+        <div class="card-actions">
+          <a class="btn primary" href="next/">▶ Open NeXTSTEP</a>
+          <div class="card-downloads">
+            <a class="btn" href="https://github.com/StewBC/Time-Pilot/releases/latest/download/tpplay.tgz">▼ Download tpplay.tgz</a>
+            <span class="download-spacer" aria-hidden="true"></span>
+          </div>
+        </div>
       </article>
     </div>
   </section>
@@ -144,7 +186,11 @@
           is paced with Asyncify at logical frame boundaries, and the OpenAL/ALUT calls
           are mapped to WebAudio. The whole game and its sprites, fonts and audio banks
           are preloaded into MEMFS, so the page runs from static files — no server-side
-          game logic.</p>
+          game logic. The page's **Touch Control** button replaces the info panel with
+          a controller-style layout: movement D-pad left, side-by-side `&#x21B6;`/`&#x21B7;`
+          rotate buttons in the middle, `1P`/`2P`/Pause to their right, and Fire on the
+          far right. Physical gamepads are supported through the browser Gamepad API:
+          D-pad/left stick moves, A/B fires, X/Y starts two-player, and Start pauses.</p>
       </div>
       <div>
         <h3>Commander X16</h3>

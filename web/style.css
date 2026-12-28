@@ -137,6 +137,19 @@ main { max-width: 1180px; margin: 0 auto; padding: 0 28px 20px; }
 .cards.eight { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .cards.eight .card { display: flex; flex-direction: column; }
 .cards.eight .card .btn { margin-top: auto; align-self: flex-start; }
+.cards.six .card .card-actions,
+.cards.eight .card .card-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: auto;
+  align-self: stretch;
+}
+.cards.six .card .card-actions .btn,
+.cards.eight .card .card-actions .btn { margin-top: 0; align-self: flex-start; }
+.card-downloads { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+.download-spacer { display: block; width: 1px; height: 38px; }
 .card {
   border: 1px solid var(--line);
   border-radius: 12px;

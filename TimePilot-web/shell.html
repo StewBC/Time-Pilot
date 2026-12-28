@@ -160,7 +160,204 @@
     color: var(--cyan);
   }
   .info p { margin: 0; color: var(--dim); font-size: 13px; line-height: 1.6; }
-  .keys { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .info-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 6px;
+  }
+  .info-head h2 { margin: 0; }
+  .touch-toggle {
+    flex: none;
+    padding: 6px 9px;
+    font-size: 10px;
+    letter-spacing: .08em;
+  }
+  .info[hidden],
+  .touch-panel[hidden] { display: none !important; }
+  .touch-panel {
+    width: min(100%, 768px);
+    margin: 0 auto;
+    border: 1px solid #2a405e;
+    border-radius: 14px;
+    background: linear-gradient(180deg, rgba(16, 29, 46, .96), rgba(8, 14, 24, .96));
+    box-shadow: 0 14px 34px rgba(0, 0, 0, .45), inset 0 0 0 1px rgba(120, 190, 255, .06);
+    padding: 12px 16px 16px;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .touch-panel-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 10px;
+  }
+  .touch-panel-title {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    min-width: 0;
+  }
+  .touch-kicker {
+    color: var(--cyan);
+    font-size: 10px;
+    letter-spacing: .16em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .touch-panel-title strong {
+    color: var(--text);
+    font-size: 14px;
+    letter-spacing: .04em;
+  }
+  .touch-back {
+    flex: none;
+    padding: 6px 10px;
+    font-size: 10px;
+  }
+  .controller {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: clamp(4px, 1.5vw, 14px);
+    padding: 4px 4px 0;
+  }
+  .dpad {
+    display: grid;
+    grid-template-columns: repeat(3, clamp(32px, 9vw, 48px));
+    grid-template-rows: repeat(3, clamp(32px, 9vw, 48px));
+    gap: clamp(4px, 1.2vw, 6px);
+    flex: none;
+  }
+  .dpad-btn,
+  .action {
+    border: 1px solid #3e5d85;
+    border-radius: 12px;
+    background: linear-gradient(#162b43, #0b1728);
+    color: var(--text);
+    font: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    touch-action: none;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    transition: background .08s ease, border-color .08s ease, transform .08s ease;
+  }
+  .dpad-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+  }
+  .dpad-up { grid-column: 2; grid-row: 1; }
+  .dpad-left { grid-column: 1; grid-row: 2; }
+  .dpad-center {
+    grid-column: 2;
+    grid-row: 2;
+    border-radius: 50%;
+    background: radial-gradient(circle at 45% 40%, #31567c, #101f35 65%);
+    box-shadow: inset 0 0 0 1px rgba(130, 200, 255, .08);
+  }
+  .dpad-right { grid-column: 3; grid-row: 2; }
+  .dpad-down { grid-column: 2; grid-row: 3; }
+  .rotate-cluster {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: clamp(4px, 1.5vw, 8px);
+    flex: none;
+  }
+  .action-cluster {
+    display: flex;
+    align-items: center;
+    flex: none;
+  }
+  .action {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    min-height: clamp(48px, 9vw, 58px);
+    padding: 6px 8px;
+    font-size: 12px;
+    letter-spacing: .05em;
+    text-transform: uppercase;
+  }
+  .action small {
+    color: var(--dim);
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: .08em;
+  }
+  .action-fire {
+    flex-direction: row;
+    gap: 6px;
+    width: clamp(72px, 18vw, 110px);
+    min-height: clamp(64px, 14vw, 88px);
+    background: linear-gradient(#332c12, #1c1809);
+    border-color: #9c7a2a;
+    color: var(--gold);
+    font-size: 14px;
+  }
+  .start-cluster {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    flex: none;
+  }
+  .action-start {
+    min-width: clamp(36px, 8vw, 48px);
+    min-height: clamp(34px, 8vw, 44px);
+    padding: 4px 6px;
+    font-size: 11px;
+    border-radius: 10px;
+  }
+  .action-rotate {
+    min-width: clamp(30px, 7.5vw, 46px);
+    min-height: clamp(36px, 8vw, 48px);
+    padding: 4px 6px;
+    font-size: 20px;
+    line-height: 1;
+    border-radius: 10px;
+  }
+  .action-pause {
+    font-size: 9px;
+    letter-spacing: 0;
+  }
+  @media (max-width: 380px) {
+    .touch-panel { padding: 12px; }
+    .controller { gap: 4px; }
+    .dpad {
+      grid-template-columns: repeat(3, 26px);
+      grid-template-rows: repeat(3, 26px);
+      gap: 3px;
+    }
+    .rotate-cluster { gap: 3px; }
+    .action-rotate { min-width: 26px; min-height: 28px; padding: 2px; font-size: 16px; }
+    .action-start { min-width: 30px; min-height: 32px; padding: 2px 4px; font-size: 9px; }
+    .action-pause { font-size: 7px; }
+    .action-fire { width: 60px; min-height: 54px; font-size: 11px; }
+  }
+  .dpad-btn.active,
+  .dpad-btn:active,
+  .action.active,
+  .action:active {
+    background: #1d3652;
+    border-color: #5c8fc0;
+    color: #fff;
+    transform: translateY(1px);
+  }
+  .action-fire.active,
+  .action-fire:active {
+    background: #3a3214;
+    border-color: var(--gold);
+    color: #fff;
+  }
   kbd {
     border: 1px solid #314b69;
     border-bottom-width: 2px;
@@ -170,31 +367,9 @@
     padding: 3px 7px;
     font: 11px/1.4 "Cascadia Mono", Consolas, monospace;
   }
-  .keys button {
-    min-width: 42px;
-    min-height: 36px;
-    border: 1px solid #314b69;
-    border-bottom-width: 2px;
-    border-radius: 5px;
-    background: #101d2e;
-    color: #dcebff;
-    padding: 4px 10px;
-    font: 12px/1.4 "Cascadia Mono", Consolas, monospace;
-    cursor: pointer;
-    touch-action: none;
-    user-select: none;
-    -webkit-tap-highlight-color: transparent;
-  }
-  .keys button.active,
-  .keys button:active {
-    background: #1d3652;
-    border-color: #5c8fc0;
-    color: #fff;
-    transform: translateY(1px);
-  }
   @media (pointer: coarse) {
-    .keys { gap: 10px; }
-    .keys button { min-width: 54px; min-height: 50px; font-size: 16px; }
+    .dpad-btn,
+    .action { font-size: 15px; }
   }
   footer {
     width: min(980px, 100%);
@@ -287,26 +462,49 @@
       </div>
     </div>
 
-    <div class="info">
+    <div class="info" id="info-panel">
       <div>
-        <h2>Controls</h2>
-        <p>Rotate with <kbd>[</kbd> <kbd>]</kbd>, move with the arrow keys, fire with <kbd>1</kbd> or <kbd>Space</kbd>, pause with <kbd>P</kbd>. Press <kbd>J</kbd> on the title screen to scan for a joystick. <kbd>Esc</kbd> asks before leaving the game. A connected gamepad also works; on a touchscreen use the buttons below.</p>
-        <div class="keys" aria-label="On-screen controls">
-          <button type="button" data-code="170" aria-label="Move left">←</button>
-          <button type="button" data-code="171" aria-label="Move up">↑</button>
-          <button type="button" data-code="172" aria-label="Move right">→</button>
-          <button type="button" data-code="173" aria-label="Move down">↓</button>
-          <button type="button" data-code="193" data-char="1" aria-label="Rotate left">[</button>
-          <button type="button" data-code="195" data-char="1" aria-label="Rotate right">]</button>
-          <button type="button" data-code="49" data-char="1" aria-label="Fire">1</button>
-          <button type="button" data-code="165" aria-label="Fire (Space)">Space</button>
-          <button type="button" data-code="80" data-char="1" aria-label="Pause">P</button>
+        <div class="info-head">
+          <h2>Controls</h2>
+          <button type="button" class="btn gold touch-toggle" id="touch-toggle" aria-controls="touch-panel" aria-expanded="false">Touch Control</button>
         </div>
+        <p>Rotate with <kbd>[</kbd> <kbd>]</kbd>, move with the arrow keys, fire with <kbd>1</kbd> or <kbd>Space</kbd>, pause with <kbd>P</kbd>. Press <kbd>J</kbd> on the title screen to scan for a joystick. <kbd>Esc</kbd> asks before leaving the game. A connected gamepad also works; the Touch Control button opens a controller-style on-screen panel.</p>
       </div>
       <div>
         <h2>About this port</h2>
         <p>This is Stefan Wessels' 16-bit C version, compiled to WebAssembly and rendered at its native 320×200 resolution. The graphics backend is a custom browser implementation of the <em>tigr</em> API; sound uses the Web Audio API. No desktop emulator is involved.</p>
         <div class="err" id="error"></div>
+      </div>
+    </div>
+
+    <div class="touch-panel" id="touch-panel" hidden>
+      <div class="touch-panel-bar">
+        <div class="touch-panel-title">
+          <span class="touch-kicker">Controller Style</span>
+          <strong>Touch Control</strong>
+        </div>
+        <button type="button" class="btn touch-back" id="touch-close" aria-label="Close touch controls and show information">✕ Info</button>
+      </div>
+      <div class="controller">
+        <div class="dpad" role="group" aria-label="Movement pad">
+          <button type="button" class="dpad-btn dpad-up" data-code="171" aria-label="Move up">▲</button>
+          <button type="button" class="dpad-btn dpad-left" data-code="170" aria-label="Move left">◀</button>
+          <span class="dpad-center" aria-hidden="true"></span>
+          <button type="button" class="dpad-btn dpad-right" data-code="172" aria-label="Move right">▶</button>
+          <button type="button" class="dpad-btn dpad-down" data-code="173" aria-label="Move down">▼</button>
+        </div>
+        <div class="rotate-cluster" role="group" aria-label="Rotate">
+          <button type="button" class="action action-rotate" data-code="193" data-char="1" aria-label="Rotate counterclockwise">&#x21B6;</button>
+          <button type="button" class="action action-rotate" data-code="195" data-char="1" aria-label="Rotate clockwise">&#x21B7;</button>
+        </div>
+        <div class="start-cluster" role="group" aria-label="Start and pause">
+          <button type="button" class="action action-start" data-code="49" data-char="1" aria-label="One player">1P</button>
+          <button type="button" class="action action-start" data-code="50" data-char="1" aria-label="Two players">2P</button>
+          <button type="button" class="action action-start action-pause" data-code="80" data-char="1" aria-label="Pause">PAUSE</button>
+        </div>
+        <div class="action-cluster" role="group" aria-label="Fire">
+          <button type="button" class="action action-fire" data-code="165" aria-label="Fire">FIRE<small>Space</small></button>
+        </div>
       </div>
     </div>
   </main>
@@ -501,7 +699,11 @@
 
   // The on-screen keycaps are real controls, not just labels.  Pointer events
   // keep directions and fire independent so a touchscreen can hold two at once.
-  var touchButtons = document.querySelectorAll('.keys button[data-code]');
+  // The controller panel's buttons are real controls, not just labels.
+  // Pointer events keep directions, rotation and fire independent so a
+  // touchscreen can hold several at once.
+  var touchButtons = document.querySelectorAll('.touch-panel button[data-code]');
+  var touchReleases = [];
   Array.prototype.forEach.call(touchButtons, function (button) {
     var code = parseInt(button.getAttribute('data-code'), 10);
     var wantsChar = button.hasAttribute('data-char');
@@ -533,6 +735,7 @@
       }
     }
 
+    touchReleases.push(release);
     button.addEventListener('pointerdown', press);
     button.addEventListener('pointerup', release);
     button.addEventListener('pointercancel', release);
@@ -541,6 +744,34 @@
     });
     button.addEventListener('contextmenu', function (event) { event.preventDefault(); });
   });
+
+  function clearTouchButtons() {
+    for (var i = 0; i < touchReleases.length; i++)
+      touchReleases[i]();
+    if (Module && Module._tpClearKeys) Module._tpClearKeys();
+  }
+
+  var infoPanel = document.getElementById('info-panel');
+  var touchPanel = document.getElementById('touch-panel');
+  var touchToggle = document.getElementById('touch-toggle');
+  var touchClose = document.getElementById('touch-close');
+
+  function setTouchPanel(open) {
+    if (open) {
+      infoPanel.hidden = true;
+      touchPanel.hidden = false;
+      touchToggle.setAttribute('aria-expanded', 'true');
+    } else {
+      clearTouchButtons();
+      touchPanel.hidden = true;
+      infoPanel.hidden = false;
+      touchToggle.setAttribute('aria-expanded', 'false');
+      touchToggle.focus();
+    }
+  }
+
+  touchToggle.addEventListener('click', function () { setTouchPanel(true); });
+  touchClose.addEventListener('click', function () { setTouchPanel(false); });
 
   var canvas = document.getElementById('game');
   canvas.addEventListener('pointerdown', function (event) {
@@ -560,9 +791,7 @@
     send(event, true);
   });
   window.addEventListener('keyup', function (event) { send(event, false); });
-  window.addEventListener('blur', function () {
-    if (Module && Module._tpClearKeys) Module._tpClearKeys();
-  });
+  window.addEventListener('blur', clearTouchButtons);
 
   document.getElementById('restart').addEventListener('click', function () {
     location.reload();
@@ -576,7 +805,8 @@
     }
   });
 
-  // Basic gamepad support: D-pad / left stick map to arrows, A/B fire, Start pauses.
+  // Basic gamepad support: D-pad / left stick map to arrows, A/B fire,
+  // X/Y start two-player, Start pauses.
   var padPrev = {};
   function pollGamepad() {
     if (!navigator.getGamepads) { requestAnimationFrame(pollGamepad); return; }
@@ -586,11 +816,13 @@
       if (!pad) continue;
       var state = {};
       state[TK.Left] = pad.buttons[14] && pad.buttons[14].pressed;
-      state[TK.Right] = pad.buttons[13] && pad.buttons[13].pressed;
+      state[TK.Right] = pad.buttons[15] && pad.buttons[15].pressed;
       state[TK.Up] = pad.buttons[12] && pad.buttons[12].pressed;
-      state[TK.Down] = pad.buttons[15] && pad.buttons[15].pressed;
+      state[TK.Down] = pad.buttons[13] && pad.buttons[13].pressed;
       state[TK.Space] = (pad.buttons[0] && pad.buttons[0].pressed) ||
                         (pad.buttons[1] && pad.buttons[1].pressed);
+      state[50] = (pad.buttons[2] && pad.buttons[2].pressed) ||
+                  (pad.buttons[3] && pad.buttons[3].pressed);
       state[80] = pad.buttons[9] && pad.buttons[9].pressed;
       var ax = pad.axes[0] || 0, ay = pad.axes[1] || 0;
       if (ax < -0.55) state[TK.Left] = true;
