@@ -30,7 +30,7 @@ Apple II versions:
 
 | Version | Link | What runs |
 | --- | --- | --- |
-| Native WebAssembly (`TimePilot-16bit-C`) | [Play](https://stewbc.github.io/Time-Pilot/wasm/) | The 16-bit C port compiled with Emscripten, custom `tigr` canvas backend, WebAudio, keyboard/touch controls, gamepad support |
+| Native WebAssembly (`TimePilot-16bit-C`) | [Play](https://stewbc.github.io/Time-Pilot/wasm/) | The 16-bit C port compiled with Emscripten, custom `tigr` canvas backend, WebAudio, keyboard/touch/gamepad controls including a toggled controller-style Touch Control panel |
 | Commander X16 (`TimePilot-CX16`) | [Play](https://stewbc.github.io/Time-Pilot/x16/) | The real llvm-mos PRG loaded into the official X16Community WebAssembly emulator r49 |
 | Apple II + VERA (`TimePilot-IIvera`) | [a2vera](https://apple2ts.com/?theme=dark&slot2=vera&tab=vera#https://github.com/anomixer/Time-Pilot/releases/latest/download/TimePilot-IIvera.hdv) | External emulator, loads the latest `TimePilot-IIvera.hdv` release asset |
 | Apple IIgs (`TimePilot-IIgs`) | [a2gsemu](https://a2gsemu-ia.pages.dev/?lang=en&core=gs2&game=https%3A%2F%2Fgithub.com%2FStewBC%2FTime-Pilot) | External emulator with the supplied TimePilot IIgs game URL |
@@ -38,6 +38,15 @@ Apple II versions:
 | Acorn Archimedes (`TimePilot-Archie`) | [Play](https://stewbc.github.io/Time-Pilot/archie/) | Archimedes Live boots an A3020 (ARM250 @ 12 MHz, 4 MB RAM) with RISC OS 3.11, unpacks the hosted `TimePilot-RISCOS-HostFS.zip` onto HostFS, and autoboots `!TimePilot` |
 | BeOS (`TimePilot-BeOS`) | [Play](https://stewbc.github.io/Time-Pilot/beos/) | Infinite Mac boots BeOS 5 Pro (PowerPC) at 640×480 with 64 MB RAM and mounts the hosted `TimePilot-BeOS.iso` as a second CD-ROM |
 | NeXTSTEP 3.3 (`TimePilot-NeXT`) | [Play](https://stewbc.github.io/Time-Pilot/next/) | Infinite Mac boots NeXTSTEP 3.3 on a NeXTstation Turbo Color at 1120×832 with 64 MB RAM and mounts the hosted `TimePilot-NeXT.dsk` at `/timepilot`; the **Launch TimePilot** button opens Terminal and runs `/timepilot/timepilot.app/timepilot` |
+
+The WebAssembly page's **Touch Control** button replaces the info panel with a
+controller-style panel: movement D-pad on the left, side-by-side `↶` and `↷`
+rotate buttons in the middle, `1P`/`2P`/Pause to their right, and a large Fire
+button on the far right. The landing cards also link `▼ Download` buttons for
+the matching release assets (CX16 zip, IIvera HDV, IIgs PO, Macintosh DSK/BIN,
+Archimedes RISC OS/HostFS zips, BeOS zip and NeXTSTEP `tpplay.tgz`). A physical
+gamepad is supported through the browser Gamepad API: D-pad or left stick moves,
+A/B fires, X/Y starts two-player, and Start pauses.
 
 The a2vera link uses the `TimePilot-IIvera.hdv` release from `anomixer/Time-Pilot`
 releases.  Anomixer made the Vera version.
