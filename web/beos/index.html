@@ -175,11 +175,12 @@
     depends on your machine; Apple Silicon is fastest, and older x86 hardware
     can take a while. Wait for the BeOS desktop, then open the
     <strong>TimePilot</strong> CD icon if it did not open by itself, and
-    double-click <strong>TimePilot</strong>. Click the game screen once to give
-    the emulator focus and let the browser start audio, then press
-    <strong>1</strong> or <strong>2</strong> to start. The title screen itself
-    is silent; game audio starts after that. If the picture is cut off in a
-    narrow window, use <strong>Open full tab</strong>.</p>
+    double-click <strong>TimePilot</strong>. Click the game screen once to
+    capture the mouse for the BeOS cursor and let the browser start audio.
+    Move the mouse to control the cursor; press <strong>Esc</strong> to release
+    it. Then press <strong>1</strong> or <strong>2</strong> to start. The title
+    screen itself is silent; game audio starts after that. If the cursor does
+    not respond or the picture is cut off, use <strong>Open full tab</strong>.</p>
 </main>
 
 <section class="beos-about">
@@ -254,8 +255,38 @@
       const embedUrl = 'https://infinitemac.org/embed?disk=BeOS%205'
         + '&cdrom_url=' + encodeURIComponent(cdUrl)
         + '&ram=64M&screen_scale=1';
-      frame.src = embedUrl;
       if (fullTab) fullTab.href = embedUrl;
+
+      const startEmbed = () => {
+        frame.src = embedUrl;
+      };
+
+      // GitHub Pages cannot send COOP/COEP headers. A service worker adds
+      // them for the /beos/ navigation so the Infinite Mac iframe gets
+      // SharedArrayBuffer and its shared-memory input path instead of fallback
+      // mode. Reload once after the worker is ready; sessionStorage prevents a
+      // loop if this browser does not honour service-worker response headers.
+      const isolationAttemptKey = 'timepilot-beos-isolation-attempt';
+      let isolationAttemptAllowed = false;
+      try {
+        if (!sessionStorage.getItem(isolationAttemptKey)) {
+          sessionStorage.setItem(isolationAttemptKey, '1');
+          isolationAttemptAllowed = true;
+        }
+      } catch {}
+      if (!window.crossOriginIsolated && isolationAttemptAllowed
+          && 'serviceWorker' in navigator) {
+        navigator.serviceWorker.register('../sw.js')
+          .then(() => navigator.serviceWorker.ready)
+          .then(() => window.location.reload())
+          .catch(error => {
+            try { sessionStorage.removeItem(isolationAttemptKey); } catch {}
+            console.warn('BeOS isolation service worker failed; using fallback mode.', error);
+            startEmbed();
+          });
+      } else {
+        startEmbed();
+      }
     }
 
     const stage = document.querySelector('.beos-screen');

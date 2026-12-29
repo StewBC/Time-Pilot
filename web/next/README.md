@@ -111,6 +111,11 @@ to choose the binary when it is not on `PATH`.
    focus and allow the browser to start audio, then press **1** or **Space** to
    start a one-player game.
 
+When the NeXTSTEP desktop is ready, the tip bar also shows a compact manual
+launch reminder: open NextApps → Terminal.app and run
+`/timepilot/timepilot.app/timepilot`, or open the `timepilot` volume at the
+filesystem root in File Viewer and double-click `timepilot.app`.
+
 Controls: arrow keys or W A S D steer, `[` and `]` turn, Space fires (hold it
 to keep firing), `P` pauses, and Escape returns to the title and then quits.
 Initials can be typed or chosen with Left/Right and Space.

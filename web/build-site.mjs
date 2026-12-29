@@ -158,8 +158,8 @@ copy(join(here, "index.html"), join(outDir, "index.html"));
 copy(join(here, "style.css"), join(outDir, "style.css"));
 
 // GitHub Pages cannot add response headers. The root service worker adds
-// COOP/COEP to the /next/ navigation so the NeXTSTEP player gets
-// SharedArrayBuffer instead of Infinite Mac's fallback audio path.
+// COOP/COEP to the Infinite Mac player navigations so the NeXTSTEP and BeOS
+// players get SharedArrayBuffer instead of Infinite Mac's fallback paths.
 requireFile(join(here, "sw.js"), "the audio isolation service worker is missing");
 copy(join(here, "sw.js"), join(outDir, "sw.js"));
 
