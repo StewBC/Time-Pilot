@@ -77,8 +77,10 @@ example from the release zip) instead.
 1. Wait for the BeOS desktop to finish booting.
 2. Open the **TimePilot** CD icon if BeOS did not open it automatically.
 3. Double-click **TimePilot**.
-4. Click the game screen once to give the emulator keyboard focus and allow the
-   browser to start audio.
+4. Click the game screen once to capture the mouse for the BeOS cursor and allow
+   the browser to start audio. Move the mouse to control the cursor; press
+   **Esc** to release it. If the cursor still does not respond, use **Open full
+   tab** to rule out an embedding issue.
 5. Press **1** or **2** to start a one- or two-player game. The title screen is
    silent; game audio starts when the game begins.
 
@@ -108,3 +110,9 @@ click on the game screen resumes it. The iframe therefore allows autoplay, and
 the page tells the user to click the screen once. If audio is still missing,
 check for a muted tab or system volume, or use **Open full tab** to rule out an
 embedding issue.
+
+The page registers the site's root `sw.js` service worker, which adds COOP/COEP
+headers to the `/beos/` navigation and reloads once after the worker is ready.
+That gives the embedded Infinite Mac iframe SharedArrayBuffer, its shared-memory
+input path and its bounded audio queue instead of fallback mode. If service
+workers or cross-origin isolation are unavailable, Infinite Mac falls back.

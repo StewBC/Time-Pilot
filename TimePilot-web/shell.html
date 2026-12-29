@@ -116,32 +116,6 @@
     image-rendering: crisp-edges;
     background: #000;
   }
-  .start-overlay {
-    position: absolute;
-    inset: 0;
-    z-index: 3;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 12px;
-    background: rgba(3, 7, 14, .62);
-    backdrop-filter: blur(2px);
-    cursor: pointer;
-    text-align: center;
-    padding: 20px;
-    transition: opacity .18s ease;
-  }
-  .start-overlay.hidden { opacity: 0; pointer-events: none; }
-  .start-overlay .coin {
-    font-size: clamp(18px, 4vw, 30px);
-    font-weight: 800;
-    letter-spacing: .22em;
-    color: var(--gold);
-    text-shadow: 0 0 24px rgba(255, 200, 80, .35);
-  }
-  .start-overlay .hint { color: var(--dim); font-size: 13px; max-width: 460px; line-height: 1.55; }
-  .start-overlay .loading { color: var(--cyan); font-size: 11px; letter-spacing: .18em; text-transform: uppercase; }
   .info {
     display: grid;
     gap: 12px;
@@ -455,11 +429,6 @@
   <main class="stage">
     <div class="screen-wrap">
       <canvas id="game" width="320" height="200" tabindex="0" aria-label="Time Pilot game screen"></canvas>
-      <div class="start-overlay" id="start-overlay">
-        <div class="coin">INSERT COIN</div>
-        <div class="hint">Click or tap to continue to the title screen and attract demo. Press <kbd>1</kbd> or <kbd>2</kbd> to start a game. Sound begins after your first interaction.</div>
-        <div class="loading" id="loading">Loading Time Pilot…</div>
-      </div>
     </div>
 
     <div class="info" id="info-panel">
@@ -468,7 +437,7 @@
           <h2>Controls</h2>
           <button type="button" class="btn gold touch-toggle" id="touch-toggle" aria-controls="touch-panel" aria-expanded="false">Touch Control</button>
         </div>
-        <p>Rotate with <kbd>[</kbd> <kbd>]</kbd>, move with the arrow keys, fire with <kbd>1</kbd> or <kbd>Space</kbd>, pause with <kbd>P</kbd>. Press <kbd>J</kbd> on the title screen to scan for a joystick. <kbd>Esc</kbd> asks before leaving the game. A connected gamepad also works; the Touch Control button opens a controller-style on-screen panel.</p>
+        <p>Rotate with <kbd>[</kbd> <kbd>]</kbd>, move with the arrow keys, fire with <kbd>1</kbd> or <kbd>Space</kbd>, pause with <kbd>P</kbd>. Press <kbd>J</kbd> on the title screen to scan for a joystick. <kbd>Esc</kbd> asks before leaving the game. A connected gamepad works immediately; click the game or press any key once to let the browser start sound. The Touch Control button opens a controller-style on-screen panel.</p>
       </div>
       <div>
         <h2>About this port</h2>
@@ -543,22 +512,21 @@
     box.style.display = 'block';
   }
 
-  var overlay = document.getElementById('start-overlay');
-  var loading = document.getElementById('loading');
   var started = false;
   var exitDialog = document.getElementById('exit-dialog');
   var lastFocused = null;
 
-  // The overlay is only a curtain: it must not choose a player. Clicking it
-  // reveals the title screen and attract demo, exactly as the arcade does.
+  // Browsers only allow audio after a user gesture. Focus the game and resume
+  // sound on the first click, key press or touch-panel press; nothing blocks the
+  // title screen or attract demo while waiting for that gesture.
   function start() {
-    if (started) return;
-    started = true;
-    overlay.classList.add('hidden');
     var canvas = document.getElementById('game');
     if (canvas && canvas.focus) canvas.focus();
     if (Module && Module._webAudioResume) Module._webAudioResume();
-    if (Module && Module._tpClearKeys) Module._tpClearKeys();
+    if (!started) {
+      started = true;
+      if (Module && Module._tpClearKeys) Module._tpClearKeys();
+    }
   }
 
   function openExitDialog() {
@@ -587,8 +555,8 @@
 
   // Match the native Windows port: while a game is running, its own Escape
   // path wipes back to the title screen.  At the title screen that same input
-  // would stop the C runtime, so reloading with the attract curtain hidden is
-  // the browser equivalent of leaving the program.
+  // would stop the C runtime, so reloading straight into attract mode is the
+  // browser equivalent of leaving the program.
   function returnToTitle() {
     closeExitDialog();
     if (Module && Module._tpIsGameActive && Module._tpIsGameActive() &&
@@ -599,9 +567,6 @@
     }
     reloadAttract();
   }
-
-  overlay.addEventListener('click', start);
-  overlay.addEventListener('pointerdown', start);
 
   // Escape is intercepted before the C game so the browser can ask first.  A
   // confirmed exit while a game is running is passed to the native quit path
@@ -629,10 +594,6 @@
     }
   }, true);
 
-  document.addEventListener('keydown', function (event) {
-    if (!started && (event.key === 'Enter' || event.key === ' ')) start();
-  }, true);
-
   document.getElementById('exit-title').addEventListener('click', returnToTitle);
   document.getElementById('exit-ports').addEventListener('click', function () {
     location.href = '../index.html';
@@ -646,7 +607,6 @@
   // leaving a dead black canvas.  In-game exits use the native wipe instead.
   if (/(?:^|[?&])attract=1(?:&|$)/.test(location.search)) {
     started = true;
-    overlay.classList.add('hidden');
   }
 
   // tigr key numbering (see tigr.h): printable keys use ASCII, special keys
@@ -775,15 +735,12 @@
 
   var canvas = document.getElementById('game');
   canvas.addEventListener('pointerdown', function (event) {
-    if (!started) {
-      event.preventDefault();
-      start();
-    } else if (event.pointerType === 'mouse') {
-      canvas.focus();
-    }
+    event.preventDefault();
+    start();
   });
 
   window.addEventListener('keydown', function (event) {
+    if (!started) start();
     if (['ArrowLeft','ArrowUp','ArrowRight','ArrowDown',' ','Tab'].indexOf(event.key) >= 0) {
       event.preventDefault();
     }
@@ -835,6 +792,7 @@
         var id = p + ':' + code;
         if (now !== !!padPrev[id]) {
           padPrev[id] = now;
+          if (now && !started) start();
           if (Module && Module._tpKeyEvent) Module._tpKeyEvent(code, now ? 1 : 0);
         }
       });
@@ -842,12 +800,6 @@
     requestAnimationFrame(pollGamepad);
   }
   requestAnimationFrame(pollGamepad);
-
-  // Hide the "loading" line once the runtime is ready.  The generated loader
-  // calls this hook after instantiation.
-  Module.onRuntimeInitialized = function () {
-    if (loading) loading.textContent = 'Ready — click to continue';
-  };
 </script>
 {{{ SCRIPT }}}
 </body>

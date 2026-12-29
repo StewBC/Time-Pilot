@@ -1,18 +1,20 @@
 // GitHub Pages cannot add response headers. This service worker adds the
-// cross-origin isolation headers to the NeXTSTEP player's top-level navigation,
-// which lets Infinite Mac's embedded iframe use SharedArrayBuffer and its
-// bounded audio queue instead of the fallback audio path.
+// cross-origin isolation headers to the Infinite Mac player pages (NeXTSTEP and
+// BeOS), which lets their embedded iframes use SharedArrayBuffer, the bounded
+// audio queue and the shared-memory input path instead of fallback mode.
 
-function isNextPlayerNavigation(url) {
+function isIsolatedPlayerNavigation(url) {
   return url.pathname.endsWith("/next/")
-    || url.pathname.endsWith("/next/index.html");
+    || url.pathname.endsWith("/next/index.html")
+    || url.pathname.endsWith("/beos/")
+    || url.pathname.endsWith("/beos/index.html");
 }
 
 self.addEventListener("fetch", event => {
   if (event.request.mode !== "navigate") return;
 
   const url = new URL(event.request.url);
-  if (!isNextPlayerNavigation(url)) return;
+  if (!isIsolatedPlayerNavigation(url)) return;
 
   event.respondWith((async () => {
     const response = await fetch(event.request);

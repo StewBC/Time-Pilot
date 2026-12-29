@@ -171,6 +171,13 @@
   .next-tip .btn:disabled { opacity: .5; cursor: default; }
   .next-tip .btn:disabled:hover { border-color: #6a4b26; color: var(--ink); }
   .next-launch-status { color: var(--ink); font-size: 12px; font-weight: 700; white-space: nowrap; }
+  .next-manual {
+    flex: 1 1 100%;
+    color: var(--dim);
+    font-size: 12px;
+    line-height: 1.55;
+  }
+  .next-manual strong { color: var(--ink); }
 
   .next-hint {
     max-width: 1180px;
@@ -232,6 +239,11 @@
       download.</span>
     <button class="btn primary" id="next-launch" type="button" disabled>Launch TimePilot</button>
     <span class="next-launch-status" id="next-launch-status">Waiting for the NeXTSTEP desktop&hellip;</span>
+    <span class="next-manual" id="next-manual-tip" hidden><strong>Manual launch:</strong>
+      open <strong>NextApps</strong> &rarr; <strong>Terminal.app</strong> and run
+      <code>/timepilot/timepilot.app/timepilot</code>, or in
+      <strong>File Viewer</strong> open the filesystem root&rsquo;s
+      <code>timepilot</code> volume and double-click <code>timepilot.app</code>.</span>
   </aside>
   <div class="next-screen">
     <div class="next-zoom">
@@ -363,6 +375,7 @@
     const launchButton = document.getElementById('next-launch');
     const launchStatus = document.getElementById('next-launch-status');
     const bootTip = document.getElementById('next-boot-tip');
+    const manualTip = document.getElementById('next-manual-tip');
     const busyOverlay = document.getElementById('next-busy');
     if (!frame) return;
 
@@ -403,6 +416,7 @@
       if (desktopReady) return;
       desktopReady = true;
       if (bootTip) bootTip.hidden = true;
+      if (manualTip) manualTip.hidden = false;
       if (launchButton) launchButton.disabled = false;
       if (launchStatus) launchStatus.textContent = 'NeXTSTEP desktop ready.';
     };
