@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Time Pilot on BeOS &mdash; BeOS 5 on a Power Macintosh in the browser</title>
-<meta name="description" content="TimePilot-BeOS running on BeOS 5 in Infinite Mac, with the Time Pilot CD image mounted as a second disc.">
+<meta name="description" content="TimePilot-BeOS running on BeOS 5 in Infinite Mac, with the Time Pilot CD image mounted as a second disc and the game launched automatically.">
 <link rel="icon" type="image/png" href="../assets/favicon.png">
 <link rel="apple-touch-icon" href="../assets/favicon-180.png">
 <link rel="alternate icon" href="../favicon.ico">
@@ -173,14 +173,16 @@
   </div>
   <p class="beos-hint"><strong>BeOS is already booting.</strong> Boot time
     depends on your machine; Apple Silicon is fastest, and older x86 hardware
-    can take a while. Wait for the BeOS desktop, then open the
-    <strong>TimePilot</strong> CD icon if it did not open by itself, and
-    double-click <strong>TimePilot</strong>. Click the game screen once to
-    capture the mouse for the BeOS cursor and let the browser start audio.
-    Move the mouse to control the cursor; press <strong>Esc</strong> to release
-    it. Then press <strong>1</strong> or <strong>2</strong> to start. The title
-    screen itself is silent; game audio starts after that. If the cursor does
-    not respond or the picture is cut off, use <strong>Open full tab</strong>.</p>
+    can take a while. Wait for the BeOS desktop; the page then opens the
+    <strong>TimePilot</strong> CD window and launches <strong>TimePilot</strong>
+    automatically. Click the game screen once to give it focus, capture the
+    pointer for the BeOS cursor, and let the browser start audio. Move the mouse
+    to control the cursor and press <strong>Esc</strong> to release it. Then
+    press <strong>1</strong> or <strong>2</strong> to start. The title screen
+    itself is silent; game audio starts after that. If the game does not open by
+    itself, open the <strong>TimePilot</strong> CD icon and double-click
+    <strong>TimePilot</strong>. Use <strong>Open full tab</strong> if the cursor
+    does not respond or the picture is cut off.</p>
 </main>
 
 <section class="beos-about">
@@ -210,8 +212,11 @@
   <h2>Machine profile</h2>
   <p class="beos-lead">Infinite Mac boots a real BeOS&nbsp;5 Pro PowerPC system
     and mounts the hosted <code>TimePilot-BeOS.iso</code> as a second CD-ROM.
-    No download and no local emulator install is required; the first boot takes
-    a little while while the runtime and disk chunks download.</p>
+    Once the desktop is up, this page drives the emulator's control interface to
+    open the TimePilot CD window and launch the application automatically, so its
+    icon does not have to be found and double-clicked by hand. No download and no
+    local emulator install is required; the first boot takes a little while while
+    the runtime and disk chunks download.</p>
   <dl class="beos-facts">
     <dt>Machine</dt><dd>Power Macintosh 7300 (DingusPPC), PowerPC 604</dd>
     <dt>System</dt><dd>BeOS 5 Pro, 640&times;480, 64&nbsp;MB RAM</dd>
@@ -254,12 +259,89 @@
       const cdUrl = `https://raw.githubusercontent.com/${repo}/${ref}/web/beos/TimePilot-BeOS.iso?v=${isoVersion}`;
       const embedUrl = 'https://infinitemac.org/embed?disk=BeOS%205'
         + '&cdrom_url=' + encodeURIComponent(cdUrl)
-        + '&ram=64M&screen_scale=1';
-      if (fullTab) fullTab.href = embedUrl;
-
+        + '&ram=64M&screen_scale=1&screen_update_messages=true&screen_update_interval=500';
       const startEmbed = () => {
         frame.src = embedUrl;
       };
+      let autoLaunchScheduled = false;
+
+      // BeOS paints the desktop background first, then the deskbar and icons.
+      // Wait for the solid blue background plus visible desktop chrome before
+      // driving the emulator's relative mouse input.
+      const screenIsBeosDesktop = screen => {
+        if (!screen || !screen.width || !screen.height) return false;
+        const w = screen.width, h = screen.height;
+        if (w < 600 || h < 400) return false;
+        const data = screen.data instanceof ArrayBuffer
+          ? new Uint8ClampedArray(screen.data) : screen.data;
+        let background = 0, n = 0;
+        for (let y = 0; y < h; y += 8) {
+          for (let x = 0; x < w; x += 8) {
+            const i = (y * w + x) * 4;
+            n++;
+            if (Math.abs(data[i] - 51) <= 16 &&
+                Math.abs(data[i + 1] - 102) <= 16 &&
+                Math.abs(data[i + 2] - 152) <= 16) {
+              background++;
+            }
+          }
+        }
+        return n > 0 && background / n > 0.5 && background / n < 0.97;
+      };
+
+      // DingusPPC accepts relative mouse deltas rather than absolute
+      // coordinates. Push the cursor into the top-left corner first so the
+      // launch sequence starts from a known position even if the user clicked
+      // or moved the mouse during boot. Then open the TimePilot CD icon, wait
+      // for its Tracker window, and launch the TimePilot executable.
+      const launchTimePilot = async () => {
+        const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
+        const send = event => frame.contentWindow?.postMessage(event, '*');
+        const move = async (deltaX, deltaY) => {
+          send({type: 'emulator_mouse_move', x: 0, y: 0, deltaX, deltaY});
+          await sleep(1000);
+        };
+        const doubleClick = async () => {
+          send({type: 'emulator_mouse_down', button: 0});
+          await sleep(100);
+          send({type: 'emulator_mouse_up', button: 0});
+          await sleep(100);
+          send({type: 'emulator_mouse_down', button: 0});
+          await sleep(100);
+          send({type: 'emulator_mouse_up', button: 0});
+        };
+
+        await move(-2000, -2000);
+        // BeOS keeps accelerating the pointer briefly after a large jump;
+        // let that decay so the next move lands on TimePilot accurately.
+        await sleep(7000);
+        await move(155, 92);
+        await doubleClick();
+        // The window opens immediately, but leave another pause for BeOS's
+        // pointer acceleration to decay before moving onto the app row.
+        await sleep(8000);
+        await move(-9, 21);
+        await doubleClick();
+      };
+
+      window.addEventListener('message', event => {
+        if (event.source !== frame.contentWindow) return;
+        if (event.data?.type === 'emulator_loaded' && !autoLaunchScheduled) {
+          // Fallback for a browser that does not deliver screen messages.
+          setTimeout(() => {
+            if (!autoLaunchScheduled) {
+              autoLaunchScheduled = true;
+              launchTimePilot();
+            }
+          }, 180000);
+        }
+        if (event.data?.type === 'emulator_screen' && !autoLaunchScheduled &&
+            screenIsBeosDesktop(event.data)) {
+          autoLaunchScheduled = true;
+          setTimeout(launchTimePilot, 2000);
+        }
+      });
+      if (fullTab) fullTab.href = embedUrl;
 
       // GitHub Pages cannot send COOP/COEP headers. A service worker adds
       // them for the /beos/ navigation so the Infinite Mac iframe gets

@@ -34,9 +34,9 @@ Apple II versions:
 | Commander X16 (`TimePilot-CX16`) | [Play](https://stewbc.github.io/Time-Pilot/x16/) | The real llvm-mos PRG loaded into the official X16Community WebAssembly emulator r49 |
 | Apple II + VERA (`TimePilot-IIvera`) | [a2vera](https://apple2ts.com/?theme=dark&slot2=vera&tab=vera#https://github.com/anomixer/Time-Pilot/releases/latest/download/TimePilot-IIvera.hdv) | External emulator, loads the latest `TimePilot-IIvera.hdv` release asset |
 | Apple IIgs (`TimePilot-IIgs`) | [a2gsemu](https://a2gsemu-ia.pages.dev/?lang=en&core=gs2&game=https%3A%2F%2Fgithub.com%2FStewBC%2FTime-Pilot) | External emulator with the supplied TimePilot IIgs game URL |
-| Macintosh 68k (`TimePilot-Mac68k`) | [Play](https://stewbc.github.io/Time-Pilot/mac/) | Infinite Mac boots System 7.5 at 640×480 with 8 MB RAM and mounts the hosted `Time.Pilot-m68k.dsk` as a second disk |
+| Macintosh 68k (`TimePilot-Mac68k`) | [Play](https://stewbc.github.io/Time-Pilot/mac/) | Infinite Mac boots System 7.5 at 640×480 with 8 MB RAM, mounts the hosted `Time.Pilot-m68k.dsk` as a second disk, opens its Finder window and launches TimePilot automatically once the desktop is up |
 | Acorn Archimedes (`TimePilot-Archie`) | [Play](https://stewbc.github.io/Time-Pilot/archie/) | Archimedes Live boots an A3020 (ARM250 @ 12 MHz, 4 MB RAM) with RISC OS 3.11, unpacks the hosted `TimePilot-RISCOS-HostFS.zip` onto HostFS, and autoboots `!TimePilot` |
-| BeOS (`TimePilot-BeOS`) | [Play](https://stewbc.github.io/Time-Pilot/beos/) | Infinite Mac boots BeOS 5 Pro (PowerPC) at 640×480 with 64 MB RAM and mounts the hosted `TimePilot-BeOS.iso` as a second CD-ROM |
+| BeOS (`TimePilot-BeOS`) | [Play](https://stewbc.github.io/Time-Pilot/beos/) | Infinite Mac boots BeOS 5 Pro (PowerPC) at 640×480 with 64 MB RAM, mounts the hosted `TimePilot-BeOS.iso` as a second CD-ROM and launches TimePilot from the mounted disc automatically once the desktop is up |
 | NeXTSTEP 3.3 (`TimePilot-NeXT`) | [Play](https://stewbc.github.io/Time-Pilot/next/) | Infinite Mac boots NeXTSTEP 3.3 on a NeXTstation Turbo Color at 1120×832 with 64 MB RAM and mounts the hosted `TimePilot-NeXT.dsk` at `/timepilot`; the **Launch TimePilot** button opens Terminal and runs `/timepilot/timepilot.app/timepilot` |
 
 The WebAssembly page's **Touch Control** button replaces the info panel with a
@@ -57,7 +57,10 @@ needs a HEAD with `Content-Length` plus byte-range GETs, which cross-origin
 GitHub Pages responses do not expose, so the player reads the disk from
 `raw.githubusercontent.com` for the repository that builds the site.
 `GITHUB_REPOSITORY` and `GITHUB_REF_NAME` are stamped into the deployed page,
-so a fork fetches its own copy.
+so a fork fetches its own copy. Once System 7.5 reaches the desktop, the page
+watches Infinite Mac's `emulator_screen` messages and drives its `postMessage`
+control API to open the disk's Finder window and launch TimePilot automatically;
+the desktop detection and control sequence match Defender's Mac 68K player.
 
 The Archimedes player page (`web/archie/`) opens Archimedes Live in its own
 top-level tab. Its `TimePilot-RISCOS-HostFS.zip` is the emulator-friendly release
@@ -75,10 +78,20 @@ The BeOS player is the `web/beos/` page around Infinite Mac. Its
 `TimePilot-BeOS.iso` is built from the TimePilot-BeOS V1.9 release binary and
 contains `TimePilot` with Rock Ridge mode 0755, because BeOS will not execute a
 file from a read-only ISO otherwise. The page passes the ISO through
-`cdrom_url`, so the CD appears on the BeOS desktop already mounted; the game is
-then started from the disc. `web/beos/make-iso.py` rebuilds the image (it needs
-`pip install pycdlib`). The emulator's CD-ROM proxy fetches the ISO, so unlike
-the Macintosh floppy it does not need cross-origin byte-range headers.
+`cdrom_url`, so the CD appears on the BeOS desktop already mounted. Once the
+desktop is painted, the page watches Infinite Mac's `emulator_screen` messages
+and uses relative mouse input to open the TimePilot CD window and launch the
+application automatically; there is still a manual fallback. `web/beos/make-iso.py`
+rebuilds the image (it needs `pip install pycdlib`). The emulator's CD-ROM proxy
+fetches the ISO, so unlike the Macintosh floppy it does not need cross-origin
+byte-range headers.
+
+The Macintosh, BeOS and NeXTSTEP players register the root `web/sw.js`, which
+adds COOP/COEP headers to those navigations because GitHub Pages cannot set
+response headers. This lets their embedded Infinite Mac iframes use
+SharedArrayBuffer, the bounded audio queue and shared-memory input instead of
+fallback mode. Each page reloads once after the worker is ready, guarded by its
+own sessionStorage key.
 
 The NeXTSTEP player is the `web/next/` page around Infinite Mac. Its
 `TimePilot-NeXT.dsk` is built from the V1.91 `tpplay.tgz` archive and contains

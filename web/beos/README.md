@@ -74,15 +74,23 @@ example from the release zip) instead.
 
 ## Running the game
 
-1. Wait for the BeOS desktop to finish booting.
-2. Open the **TimePilot** CD icon if BeOS did not open it automatically.
-3. Double-click **TimePilot**.
-4. Click the game screen once to capture the mouse for the BeOS cursor and allow
-   the browser to start audio. Move the mouse to control the cursor; press
-   **Esc** to release it. If the cursor still does not respond, use **Open full
-   tab** to rule out an embedding issue.
-5. Press **1** or **2** to start a one- or two-player game. The title screen is
+1. Wait for the BeOS desktop to finish booting. The page watches Infinite Mac's
+   screen messages and, once the desktop is painted, opens the **TimePilot** CD
+   window and launches **TimePilot** automatically.
+2. Click the game screen once to give it focus, capture the pointer for the BeOS
+   cursor and allow the browser to start audio. Move the mouse to control the
+   cursor; press **Esc** to release it.
+3. Press **1** or **2** to start a one- or two-player game. The title screen is
    silent; game audio starts when the game begins.
+4. If auto-launch does not happen, open the **TimePilot** CD icon and double-click
+   **TimePilot**. Use **Open full tab** to rule out an embedding issue if the
+   cursor does not respond or the picture is cut off.
+
+The auto-launch sequence uses relative mouse deltas because DingusPPC supports
+only relative pointer input. It first homes the cursor in the top-left corner and
+waits for BeOS's pointer acceleration to settle, then drives Tracker to the
+mounted CD and the application. The page still keeps the manual fallback
+available.
 
 Controls: arrow keys or WASD steer, `[` and `]` rotate, Space fires (hold to
 keep firing), `P` pauses, Escape returns to the menu, and F11 toggles full
