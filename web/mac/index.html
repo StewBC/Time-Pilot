@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="en" data-timepilot-repo="anomixer/Time-Pilot" data-timepilot-ref="master">
+<html lang="en" data-timepilot-repo="anomixer/Time-Pilot" data-timepilot-ref="master" data-timepilot-disk-version="__MAC_DISK_VERSION__">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Time Pilot on a 68K Macintosh &mdash; System 7.5 in the browser</title>
-<meta name="description" content="TimePilot-Mac68k running under System 7.5 in Infinite Mac, with the Time Pilot disk image mounted as a second drive.">
+<meta name="description" content="TimePilot-Mac68k running under System 7.5 in Infinite Mac, with the Time Pilot disk image auto-mounted and launched on an emulated Macintosh.">
 <link rel="icon" type="image/png" href="../assets/favicon.png">
 <link rel="apple-touch-icon" href="../assets/favicon-180.png">
 <link rel="alternate icon" href="../favicon.ico">
@@ -150,10 +150,12 @@
     </div>
   </div>
   <p class="mac-hint"><strong>The Mac is already booting.</strong> Wait for the
-    System&nbsp;7.5 desktop, open <strong>Time.Pilot</strong> if needed, then
-    double-click <strong>TimePilot</strong>. Click the screen once to give the
-    emulator focus. If the picture is cut off in a narrow window, use
-    <strong>Open full tab</strong>.</p>
+    System&nbsp;7.5 desktop; the page then opens the <strong>Time.Pilot</strong>
+    disk window and launches <strong>TimePilot</strong> automatically. Click the
+    screen once to give the emulator focus and enable audio, then press
+    <strong>Space</strong> or <strong>1</strong> at the title screen for one
+    player or <strong>2</strong> for two. If the picture is cut off in a narrow
+    window, use <strong>Open full tab</strong>.</p>
 </main>
 
 <section class="mac-about">
@@ -183,9 +185,12 @@
 <section class="mac-about">
   <h2>Machine profile</h2>
   <p class="mac-lead">Infinite Mac boots System&nbsp;7.5 and mounts the hosted
-    <code>Time.Pilot-m68k.dsk</code> as a second drive. No download and no local
-    emulator install is required; the first boot takes a few seconds while the
-    runtime and disk chunks download.</p>
+    <code>Time.Pilot-m68k.dsk</code> as a second drive. Once the desktop is up,
+    this page drives the emulator's control interface to open the disk window
+    and launch TimePilot automatically, so its icon does not have to be found
+    and double-clicked by hand. No download and no local emulator install is
+    required; the first boot takes a few seconds while the runtime and disk
+    chunks download.</p>
   <dl class="mac-facts">
     <dt>Machine</dt><dd>Macintosh Quadra 650 (Basilisk II), 68040</dd>
     <dt>System</dt><dd>System 7.5, 640&times;480, 8&nbsp;MB RAM</dd>
@@ -206,12 +211,124 @@
     if (frame) {
       const repo = document.documentElement.dataset.timepilotRepo || 'anomixer/Time-Pilot';
       const ref = document.documentElement.dataset.timepilotRef || 'master';
-      const diskUrl = `https://raw.githubusercontent.com/${repo}/${ref}/web/mac/Time.Pilot-m68k.dsk`;
+      const version = document.documentElement.dataset.timepilotDiskVersion || 'local';
+      const diskUrl = `https://raw.githubusercontent.com/${repo}/${ref}/web/mac/Time.Pilot-m68k.dsk?v=${version}`;
       const embedUrl = 'https://infinitemac.org/embed?disk=System%207.5'
         + '&disk_url=' + encodeURIComponent(diskUrl)
-        + '&ram=8M&screen_scale=1';
-      frame.src = embedUrl;
+        + '&ram=8M&screen_scale=1&screen_update_messages=true&screen_update_interval=500';
+      const startEmbed = () => {
+        frame.src = embedUrl;
+      };
+      let autoLaunchScheduled = false;
+
+      // The desktop only settles several seconds after the runtime loads.
+      // Detect the System 7 menu bar from Infinite Mac's screen messages
+      // instead of guessing a fixed delay.
+      const screenIsDesktop = screen => {
+        if (!screen || !screen.width || !screen.height) return false;
+        const w = screen.width, h = screen.height;
+        if (w < 600 || h < 400) return false;
+        const data = screen.data instanceof ArrayBuffer
+          ? new Uint8ClampedArray(screen.data) : screen.data;
+        let white = 0, n = 0;
+        for (let y = 0; y < Math.min(20, h); y += 2) {
+          for (let x = 0; x < w; x += 8) {
+            const i = (y * w + x) * 4;
+            n++;
+            if (data[i] > 220 && data[i + 1] > 220 && data[i + 2] > 220) white++;
+          }
+        }
+        return n > 0 && white / n > 0.5;
+      };
+
+      // Once System 7.5 reaches the desktop, drive Infinite Mac's postMessage
+      // control API: select the Time.Pilot volume, open its Finder window,
+      // select TimePilot inside it, and launch the application.
+      const launchTimePilot = async () => {
+        const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
+        const send = event => frame.contentWindow?.postMessage(event, '*');
+        const click = async (x, y) => {
+          send({type: 'emulator_mouse_move', x, y, deltaX: 0, deltaY: 0});
+          await sleep(100);
+          send({type: 'emulator_mouse_down', button: 0});
+          await sleep(100);
+          send({type: 'emulator_mouse_up', button: 0});
+          await sleep(300);
+        };
+        const combo = async (code, modifier) => {
+          send({type: 'emulator_key_down', code: modifier});
+          await sleep(100);
+          send({type: 'emulator_key_down', code});
+          await sleep(100);
+          send({type: 'emulator_key_up', code});
+          await sleep(100);
+          send({type: 'emulator_key_up', code: modifier});
+          await sleep(500);
+        };
+        const typeKey = async code => {
+          send({type: 'emulator_key_down', code});
+          await sleep(50);
+          send({type: 'emulator_key_up', code});
+          await sleep(100);
+        };
+
+        await click(30, 200);
+        await combo('KeyA', 'MetaLeft');
+        for (const code of ['KeyT', 'KeyI', 'KeyM', 'KeyE', 'Period',
+                            'KeyP', 'KeyI', 'KeyL', 'KeyO', 'KeyT']) {
+          await typeKey(code);
+        }
+        await combo('KeyO', 'MetaLeft');
+        await sleep(4000);
+        await combo('KeyA', 'MetaLeft');
+        await combo('KeyO', 'MetaLeft');
+      };
+
+      window.addEventListener('message', event => {
+        if (event.source !== frame.contentWindow) return;
+        if (event.data?.type === 'emulator_loaded' && !autoLaunchScheduled) {
+          // Fallback for a browser that does not deliver screen messages.
+          setTimeout(() => {
+            if (!autoLaunchScheduled) {
+              autoLaunchScheduled = true;
+              launchTimePilot();
+            }
+          }, 60000);
+        }
+        if (event.data?.type === 'emulator_screen' && !autoLaunchScheduled &&
+            screenIsDesktop(event.data)) {
+          autoLaunchScheduled = true;
+          setTimeout(launchTimePilot, 3000);
+        }
+      });
       if (fullTab) fullTab.href = embedUrl;
+
+      // GitHub Pages cannot send COOP/COEP headers. A service worker adds them
+      // for the /mac/ navigation so the Infinite Mac iframe gets
+      // SharedArrayBuffer and its shared-memory input path instead of fallback
+      // mode. Reload once after the worker is ready; sessionStorage prevents a
+      // loop if this browser does not honour service-worker response headers.
+      const isolationAttemptKey = 'timepilot-mac-isolation-attempt';
+      let isolationAttemptAllowed = false;
+      try {
+        if (!sessionStorage.getItem(isolationAttemptKey)) {
+          sessionStorage.setItem(isolationAttemptKey, '1');
+          isolationAttemptAllowed = true;
+        }
+      } catch {}
+      if (!window.crossOriginIsolated && isolationAttemptAllowed
+          && 'serviceWorker' in navigator) {
+        navigator.serviceWorker.register('../sw.js')
+          .then(() => navigator.serviceWorker.ready)
+          .then(() => window.location.reload())
+          .catch(error => {
+            try { sessionStorage.removeItem(isolationAttemptKey); } catch {}
+            console.warn('Mac 68K isolation service worker failed; using fallback mode.', error);
+            startEmbed();
+          });
+      } else {
+        startEmbed();
+      }
     }
 
     const stage = document.querySelector('.mac-screen');

@@ -118,7 +118,8 @@ requireFile(join(macDir, "Time.Pilot-m68k.dsk"), "the TimePilot Macintosh disk i
 copy(macDir, macOut);
 const macPage = readFileSync(join(macOut, "index.html"), "utf8")
   .replaceAll('data-timepilot-repo="anomixer/Time-Pilot"', `data-timepilot-repo="${repoSlug}"`)
-  .replaceAll('data-timepilot-ref="master"', `data-timepilot-ref="${refName}"`);
+  .replaceAll('data-timepilot-ref="master"', `data-timepilot-ref="${refName}"`)
+  .replaceAll('data-timepilot-disk-version="__MAC_DISK_VERSION__"', `data-timepilot-disk-version="${macDiskVersion}"`);
 writeFileSync(join(macOut, "index.html"), macPage);
 
 // Archimedes player: a static page around Archimedes Live plus the RISC OS
@@ -158,8 +159,9 @@ copy(join(here, "index.html"), join(outDir, "index.html"));
 copy(join(here, "style.css"), join(outDir, "style.css"));
 
 // GitHub Pages cannot add response headers. The root service worker adds
-// COOP/COEP to the Infinite Mac player navigations so the NeXTSTEP and BeOS
-// players get SharedArrayBuffer instead of Infinite Mac's fallback paths.
+// COOP/COEP to the Infinite Mac player navigations so the Macintosh 68K,
+// NeXTSTEP and BeOS players get SharedArrayBuffer instead of Infinite Mac's
+// fallback paths.
 requireFile(join(here, "sw.js"), "the audio isolation service worker is missing");
 copy(join(here, "sw.js"), join(outDir, "sw.js"));
 
@@ -243,7 +245,7 @@ const players = {
       kind: "emulated",
       source: "TimePilot-Mac68k",
       runtime: "Infinite Mac / Basilisk II, System 7.5, 8 MB RAM, 640x480",
-      note: "Hosts Time.Pilot-m68k.dsk as a second disk; the game starts from the TimePilot icon on the desktop",
+      note: "Hosts Time.Pilot-m68k.dsk as a second disk; once the desktop appears the page opens the disk window and launches TimePilot automatically",
     },
     {
       id: "archie",

@@ -1,10 +1,13 @@
 // GitHub Pages cannot add response headers. This service worker adds the
-// cross-origin isolation headers to the Infinite Mac player pages (NeXTSTEP and
-// BeOS), which lets their embedded iframes use SharedArrayBuffer, the bounded
-// audio queue and the shared-memory input path instead of fallback mode.
+// cross-origin isolation headers to the Infinite Mac player pages (Macintosh
+// 68K, NeXTSTEP and BeOS), which lets their embedded iframes use
+// SharedArrayBuffer, the bounded audio queue and the shared-memory input path
+// instead of fallback mode.
 
 function isIsolatedPlayerNavigation(url) {
-  return url.pathname.endsWith("/next/")
+  return url.pathname.endsWith("/mac/")
+    || url.pathname.endsWith("/mac/index.html")
+    || url.pathname.endsWith("/next/")
     || url.pathname.endsWith("/next/index.html")
     || url.pathname.endsWith("/beos/")
     || url.pathname.endsWith("/beos/index.html");

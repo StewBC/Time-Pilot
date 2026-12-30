@@ -109,7 +109,8 @@
         <h3>TimePilot-Mac68k</h3>
         <p>The 68K Macintosh build, running on an emulated Macintosh under
           System&nbsp;7.5. This page embeds Infinite Mac with the TimePilot disk
-          image mounted as a second drive, so there is nothing to install.</p>
+          image mounted as a second drive and launches the game automatically
+          once the desktop is up, so there is nothing to install.</p>
         <p class="meta">System 7.5 &middot; 640&times;480 &middot; 8 MB RAM &middot; Infinite Mac</p>
         <div class="card-actions">
           <a class="btn primary" href="mac/">▶ Open the Macintosh</a>
@@ -209,8 +210,9 @@
           iframes, so the emulators' own keyboard and audio handling stays intact.</p>
         <p>The Macintosh card opens a page with Infinite Mac embedded. Infinite Mac
           boots System&nbsp;7.5 and fetches <code>mac/Time.Pilot-m68k.dsk</code> as a
-          second disk; the disk and the emulator are both external to the WASM/X16
-          players.</p>
+          second disk. Once the desktop appears, the page opens the disk window and
+          launches TimePilot automatically using Infinite Mac's control messages;
+          the disk and the emulator are both external to the WASM/X16 players.</p>
         <p>The Archimedes card opens Archimedes Live directly in its own
           top-level tab because the current Archimedes Live build requires
           cross-origin isolation and cannot run in an iframe on static GitHub
