@@ -17,7 +17,7 @@ You can also use a gamepad or select **Touch Control** for on-screen buttons.
 | [Apple IIe and IIgs + VERA](TimePilot-IIvera/README.md) by anomixer | [Play on a2vera](https://apple2ts.com/?theme=dark&slot2=vera&tab=vera#https://github.com/anomixer/Time-Pilot/releases/latest/download/TimePilot-IIvera.hdv) |
 | [Apple IIgs](TimePilot-IIgs/README.md) | [Play on a2gsemu](https://a2gsemu-ia.pages.dev/?lang=en&core=gs2&game=https%3A%2F%2Fgithub.com%2FStewBC%2FTime-Pilot) |
 | [BeOS](TimePilot-BeOS/README.md) | [Play](https://stewbc.github.io/Time-Pilot/beos/) |
-| [Commander X16](TimePilot-CX16/README.md) | [Play](https://stewbc.github.io/Time-Pilot/x16/) (no sound) |
+| [Commander X16](TimePilot-CX16/README.md) | [Play](https://stewbc.github.io/Time-Pilot/x16/) |
 | [Macintosh 68K](TimePilot-Mac68k/README.md) | [Play](https://stewbc.github.io/Time-Pilot/mac/) |
 | [NeXTSTEP 3.3 (68K)](TimePilot-NeXT/README.md) | [Boot NeXTSTEP](https://stewbc.github.io/Time-Pilot/next/), then click **Launch TimePilot**. |
 | [Windows, Linux and macOS](TimePilot-16bit-C/README.md) | [Play](https://stewbc.github.io/Time-Pilot/wasm/) |
