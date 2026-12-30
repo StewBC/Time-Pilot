@@ -263,7 +263,7 @@ const players = {
       kind: "emulated",
       source: "TimePilot-BeOS",
       runtime: "Infinite Mac / DingusPPC, Power Macintosh 7300, BeOS 5 Pro PowerPC, 64 MB RAM, 640x480",
-      note: "Hosts TimePilot-BeOS.iso as a CD-ROM; the game runs from the TimePilot disc on the BeOS desktop",
+      note: "Hosts TimePilot-BeOS.iso as a CD-ROM; once the desktop appears the page opens the CD window and launches TimePilot automatically",
     },
     {
       id: "nextstep33",

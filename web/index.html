@@ -143,7 +143,8 @@
         <span class="badge">BeOS</span>
         <h3>TimePilot-BeOS</h3>
         <p>TimePilot-BeOS under BeOS&nbsp;5 on an emulated Power Macintosh 7300.
-          Infinite Mac mounts the TimePilot CD, so no local setup is needed.
+          Infinite Mac mounts the TimePilot CD and the page launches the game
+          automatically once the desktop is up, so no local setup is needed.
           Best on Apple Silicon Macs; x86 browsers may stutter.</p>
         <p class="meta">BeOS 5 Pro &middot; 640&times;480 &middot; 64 MB RAM &middot; Infinite Mac</p>
         <div class="card-actions">
@@ -224,8 +225,10 @@
           button.</p>
         <p>The BeOS card also embeds Infinite Mac. It boots BeOS&nbsp;5 Pro on a
           Power Macintosh 7300 and passes <code>beos/TimePilot-BeOS.iso</code> as a
-          CD-ROM URL, so the game appears on the BeOS desktop already mounted. The
-          ISO stores the executable with Rock Ridge mode <code>0100755</code>
+          CD-ROM URL, so the game appears on the BeOS desktop already mounted. Once
+          the desktop is up, the page opens the TimePilot CD window and launches the
+          application automatically using Infinite Mac's screen and control messages.
+          The ISO stores the executable with Rock Ridge mode <code>0100755</code>
           (regular-file type plus permissions) because BeOS will not run a file
           from a read-only CD otherwise.</p>
         <p>The NeXTSTEP card also embeds Infinite Mac. It boots NeXTSTEP&nbsp;3.3 on
